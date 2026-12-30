@@ -1,0 +1,9 @@
+﻿南师漫游  /  WUMING CAMPUS WALK
+依据提供的三维校园导览图与原宣传片工程制作。本版依据用户导览图重新组织楼群、场地、水岸、桥梁和绿化，保留原有的建筑细节、校园生活动画、校名及校徽。楼高、门面和远景经过估算或设计。角色、飞行背包、载具、纸雁、地图及游戏界面为本游戏设计。
+本作是一份个人创作，非学校官方发布。场景经过艺术化处理，不能用于实地测绘或路线指引。学校名称及标识归相关权利人所有。
+音乐、脚步、环境声、电机及背包声为本游戏生成和混合的原创音频。
+字体图形使用 Noto Sans SC、Ma Shan Zheng、Barlow。字体许可文本随附。
+SDL 2.30.11  /  https://www.libsdl.org/
+stb_image, stb_image_write, stb_vorbis  /  https://github.com/nothings/stb
+Poly Haven  /  https://polyhaven.com/  /  CC0
+环境天空、树木和材质使用原项目中 Poly Haven 的公共素材。天空光照包括 Kloofendal 48d Partly Cloudy、Industrial Sunset 02、Qwantani Dusk 1、Qwantani Night 的 Pure Sky 版本。
