@@ -162,6 +162,7 @@ static void verify(Campus&a){
  }
  tap(SDL_SCANCODE_HOME);
  #include "verify_expansion.inl"
+ #include "verify_workshop.inl"
  a.paint(.01667f);glFinish();glCheck("verify");
  say("VERIFIED  native controls, gameplay, rendering and sound");
 }

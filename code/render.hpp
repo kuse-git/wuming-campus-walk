@@ -40,6 +40,7 @@ struct Renderer{
  M sh[4];
  Lighting light;
  FrameState fs;
+ int siteVersion=-1;
  int bookFrame=-1;int prevQ=-1,prevPhase=-1,prevMode=-1,sw=0,shh=0;
  int trianglesDrawn=0,treesDrawn=0,peopleDrawn=0;
  vector<Plant> bucket[16];
@@ -140,16 +141,33 @@ struct Renderer{
  }
  void buildings(const Frustum&fr,bool depth,bool cut){
   starts.clear();counts.clear();
+  auto& sites=stage->outside.sites;
+  vector<const Draw*> reacting;
   for(const Draw&d:stage->draws){
-   if(!show(d,depth))continue;
+   if(!show(d,depth)||sites.hidden(d.site))continue;
    if(d.layer!=2&&!fr.has(d.mid,d.half))continue;
    if(cut&&d.half.z<.08f&&d.mid.z<.128f)continue;
    if(!depth&&d.layer==0&&d.half.x+d.half.y<140&&l2(d.mid-fs.cam.eye)>sq((fs.quality==0?920.f:1490.f)+fs.cam.eye.z*1.24f+584.f*sstep(90.f,431.f,fs.cam.eye.z)))continue;
+   if(d.site&&sites.changed){
+    auto&g=sites.block[d.site];if(g.fall>0||g.pulse>0||g.wear>0){reacting.push_back(&d);continue;}
+   }
    starts.push_back(4*d.offset);counts.push_back(6*d.count);if(!depth&&!cut)trianglesDrawn+=d.count*2;
   }
   if(!starts.empty()){
    zeros.resize(starts.size(),nullptr);glBindVertexArray(staticVA);
    glMultiDrawElementsBaseVertex(GL_TRIANGLES,counts.data(),GL_UNSIGNED_INT,zeros.data(),int(starts.size()),starts.data());
+  }
+  if(!reacting.empty()){
+   auto&p=prog[depth?1:0][0];
+   glBindVertexArray(staticVA);
+   for(const Draw*d:reacting){
+    const auto&b=sites.block[d->site];
+    p.set("breaking",V4(b.box.mid().x,b.box.mid().y,b.fall,b.box.hi.z));
+    p.set("dent",V4(b.contact,b.wear+b.pulse));
+    glDrawElementsInstancedBaseVertex(GL_TRIANGLES,d->count*6,GL_UNSIGNED_INT,nullptr,1,d->offset*4);
+    if(!depth&&!cut)trianglesDrawn+=d->count*2;
+   }
+   p.set("breaking",V4{});p.set("dent",V4{});
   }
  }
  void grove(const Camera&cam,const Frustum&fr,int cascade,bool cut){
@@ -257,7 +275,8 @@ struct Renderer{
   glBindVertexArray(heroVA);glDrawArrays(GL_TRIANGLES,0,int(dynamic.size()));
  }
  void shadows(){
-  bool reset=prevQ!=fs.quality||prevMode!=(fs.book?3:fs.zone)||prevPhase!=fs.phase;
+  bool reset=siteVersion!=stage->outside.sites.revision||prevQ!=fs.quality||prevMode!=(fs.book?3:fs.zone)||prevPhase!=fs.phase;
+  siteVersion=stage->outside.sites.revision;
   prevMode=fs.book?3:fs.zone;prevQ=fs.quality;prevPhase=fs.phase;
   int bookSample=int(fs.turn*34)+int(fs.grow*11);
   if(fs.book&&bookFrame!=bookSample){reset=true;bookFrame=bookSample;}

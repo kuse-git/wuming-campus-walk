@@ -2,7 +2,7 @@
 #include "forms.hpp"
 #include "render.hpp"
 #include "places.hpp"
-enum State {TITLE,OPENING,PLAY,MAP,PAUSE,HELP,TRIALS,SETTINGS,FINISH,ACTIONS,GUIDE};
+enum State {TITLE,OPENING,PLAY,MAP,PAUSE,HELP,TRIALS,SETTINGS,FINISH,ACTIONS,GUIDE,WORKSHOP};
 struct Input {
  bool pressed[SDL_NUM_SCANCODES]={},down[SDL_NUM_SCANCODES]={},mouseDown=false;
  int wheel=0,click=0;float mx=0,my=0,dx=0,dy=0;P2 pad{},aim{};float accel=0,slow=0;
@@ -15,7 +15,7 @@ struct Input {
 struct Point {
  string label,area;V p,arrive;float yaw;int zone=0;
 };
-constexpr int RIDE_COUNT=4;
+constexpr int RIDE_COUNT=5;
 struct Handling{
  float width,reach,wheel,clearance,acceleration,vmax,extra,steer,ratio,tilt,zoom;
 };
@@ -23,7 +23,8 @@ constexpr Handling fleet[RIDE_COUNT]={
  {.826f,.976f,.305f,2.27f,8.6f,19.70f,3.8f,.584f,.50f,.023f,6.97f},
  {.304f,.560f,.237f,2.02f,9.8f,23.15f,5.2f,.472f,.86f,.244f,5.37f},
  {.315f,.549f,.341f,2.09f,4.2f, 8.80f,4.1f,.526f,.92f,.284f,4.93f},
- {.893f,1.09f,.312f,1.72f,12.4f,30.4f,7.7f,.533f,.456f,.044f,6.55f}
+ {.893f,1.09f,.312f,1.72f,12.4f,30.4f,7.7f,.533f,.456f,.044f,6.55f},
+ {1.095f,.88f,.36f,3.08f,5.12f,7.22f,3.8f,.75f,.35f,0.f,8.85f}
 };
 inline int numberKey(SDL_Scancode k){
  if(k>=SDL_SCANCODE_1&&k<=SDL_SCANCODE_0)return int(k)-int(SDL_SCANCODE_1);
@@ -60,10 +61,10 @@ struct Memo {
 };
 static const char* phases[]={"晴昼","落日","蓝调","夜晚"};
 static const char* qualityName[]={"流畅","均衡","精细"};
-static const char* rideName[]={"校园观光车","电动踏板车","山地自行车","敞篷跑车"};
+static const char* rideName[]={"校园观光车","电动踏板车","山地自行车","敞篷跑车","履带挖掘机"};
 static const char* cameraName[]={"第三人称","第一人称"};
 static string timeText(float t){int i=int(max(0.f,t)*100.f+.0001f);return fmt("%02d:%02d.%02d",i/6000,i/100%60,i%100);}
-enum Cue {PING,NOTE,TAKE,STEP,LAND,RUSH,DOOR,VROOM,BUMP,FIRE,SNAP,ARRIVE,MENU};
+enum Cue {PING,NOTE,TAKE,STEP,LAND,RUSH,DOOR,VROOM,BUMP,FIRE,SNAP,ARRIVE,MENU,SCOOP,LAUNCH,SPLIT,CRACK,REBUILD};
 struct Game{
  Stage *stage=nullptr;Memo pref;
  State state=TITLE,previous=TITLE,returnPage=PLAY;
@@ -76,7 +77,8 @@ struct Game{
  vector<Race> runs;
  vector<Dust> parts;
  vector<Cue> sounds;
- Ride rides[RIDE_COUNT]; BodyMotion body;
+ Ride rides[RIDE_COUNT]; BodyMotion body;Workshop work;
+ int fleetSize()const{return work.enabled?RIDE_COUNT:NUMBER_RIDES;}
  V player,velocity,custom;float yaw=0,pitch=-.087f,facing=0,zoom=5.15f,follow=5.15f,camZ=0,smoothFall=0;
  float boost=0,deploy=0,charge=100,pace=0,stepClock=0,jog=0,move=0,lean=0;
  float lastJump=-5,groundedFor=.1f,coyote=.08f,hintLeft=0,stampLeft=0,toastLeft=0,touchdown=0,rev=0,knock=0;
@@ -93,9 +95,10 @@ struct Game{
  void sound(Cue q){sounds.push_back(q);}
  void notify(string s,float t=2.35f){notification=s;toastLeft=t;}
  Collision&bounds()const{return zone?stage->inside:stage->outside;}
- static string status(State s){const char*names[]={"title","opening","play","map","paused","help","trials","settings","finish","actions","guide"};return names[int(s)];}
+ static string status(State s){const char*names[]={"title","opening","play","map","paused","help","trials","settings","finish","actions","guide","workshop"};return names[int(s)];}
  void set(State s){nudgeLeft=0;previous=state;state=s;selected=0;enter=0;hoverPin=-1;trans=1;}
  void open(State s){returnPage=state;set(s);sound(MENU);}
+ #include "workshop_play.hpp"
  void init(Stage &map){
   stage=&map;
   auto add=[&](string name,string where,float x,float y,float ax,float ay,float a,float limit=5.6f,int area=0){
@@ -140,10 +143,11 @@ struct Game{
   rides[1]=Ride{};rides[1].p={.13f,-9.24f,.025f};rides[1].yaw=-.092f;
   rides[2]=Ride{};rides[2].p={3.22f,-8.14f,.025f};rides[2].yaw=-.39f;
   rides[3]=Ride{};rides[3].p={-11.17f,-8.37f,.025f};rides[3].yaw=.27f;
+  rides[4]=Ride{};rides[4].p={-22,-14,.02f};rides[4].yaw=-.14f;work.swivel=work.cycle=0;
  }
  void place(V p,float dir0,int area=0){
   if(on>=0){auto&r=rides[on];r.vel=r.wheelie=r.liftRate=r.tapTime=r.roll=r.steer=0;}
-  nudgeLeft=0;body.reset();zone=area;player=p;facing=yaw=dir0;pitch=area?-.026f:-.09f;
+  nudgeLeft=0;body.reset();stow();zone=area;player=p;facing=yaw=dir0;pitch=area?-.026f:-.09f;
   velocity={};on=-1;flying=false;empty=false;wet=false;grounded=true;deploy=boost=move=jog=lean=pace=0;
   stepClock=0;lastJump=-5;coyote=.1f;charge=100;follow=zoom=area?3.54f:5.15f;
   player.z=bounds().floor(p.xy(),p.z+.65f).z;
@@ -156,6 +160,7 @@ struct Game{
  }
  void toPOI(int i){
   if(i<0||i>=int(poi.size()))return;
+  if(work.enabled&&poi[i].zone){notify("复原并退出拆建工坊后可进入室内");set(PLAY);return;}
   stampLeft=toastLeft=0;race=-1;auto&q=poi[i];place(q.arrive,q.yaw,q.zone);hasCustom=false;nav=i;
   if(i==4||i==5||i==10)pitch=-.17f;
   set(PLAY);trans=0;cinema=false;notify("已抵达  ·  "+q.label);sound(ARRIVE);
@@ -163,12 +168,12 @@ struct Game{
  int nearestCar()const{
   if(zone||flying||on>=0)return -1;
   float d=4.6f;int k=-1;
-  for(int i=0;i<RIDE_COUNT;i++){
+  for(int i=0;i<fleetSize();i++){
    float a=len(rides[i].p-player);if(a<d){d=a;k=i;}
   }return k;
  }
  int portal()const{
-  if(on>=0||flying)return 0;
+  if(on>=0||flying||work.enabled)return 0;
   if(zone==1){
    if(len(player.xy()-P2(6,-5.4f))<3.6f)return 2;
    if(player.y< -8.7f||len(player.xy()-P2(0,-11.3f))<3)return 3;
@@ -204,7 +209,7 @@ struct Game{
  }
  bool occupied(P2 q,float z,float radius,int ignore=-1)const{
   if(zone)return false;
-  for(int j=0;j<RIDE_COUNT;++j){
+  for(int j=0;j<fleetSize();++j){
    if(j==ignore||abs(rides[j].p.z-z)>2.3f)continue;
    P2 u=dir(rides[j].yaw),d=q-rides[j].p.xy();float l=fleet[j].reach;
    if(l2(d-u*clamp(dot(u,d),-l,l))<sq(radius+fleet[j].width))return true;
@@ -247,6 +252,7 @@ struct Game{
        len(loc-c.slide(loc,f.z,1.94f,.66f))>.005f)continue;
     bool ok=true;
     for(auto&r:rides){
+     if(&r-rides>=fleetSize())continue;
      auto& spec=fleet[&r-rides];P2 edge=dir(r.yaw);P2 dist=loc-r.p.xy();
      if(l2(dist-edge*clamp(dot(dist,edge),-spec.reach,spec.reach))<sq(spec.width+.745f)){ok=false;break;}
     }
@@ -280,6 +286,7 @@ struct Game{
  }
  bool playFirst()const{return pref.first&&!body.act;}
  bool canPerform(){
+  if(work.enabled){notify("按 N 退出拆建工坊，再使用动作");return false;}
   if(on>=0||flying||!grounded||wet||race>=0){notify("请在自由漫游时下车，在平地上表演");return false;}
   return true;
  }
@@ -311,10 +318,11 @@ struct Game{
   sound(NOTE);
  }
  void ride(int id){
-  if(on>=0||id<0||id>=RIDE_COUNT)return;auto&r=rides[id];on=id;body.reset();
+  if(on>=0||id<0||id>=fleetSize())return;auto&r=rides[id];on=id;body.reset();stow();
   player=r.p;facing=yaw=r.yaw;pitch=-.167f;mouseIdle=2;zoom=fleet[id].zoom;follow=zoom;
   velocity={};flying=false;deploy=boost=move=jog=0;grounded=true;camZ=player.z;wet=false;sound(id==2?NOTE:VROOM);
-  if(race<0)notify(string(rideName[id])+(id==1?"   W 加速   按住 Q 翘头   空格刹车   E 下车":id==2?"   W 蹬车   Shift 冲刺   空格刹车   E 下车":"   W 加速   S 刹车 / 倒车   E 下车"),3.22f);
+  if(id==EXCAVATOR){pitch=-.23f;work.swivel=0;notify("移动鼠标转动机械臂  ·  左键挥铲  ·  E 下车");}
+  else if(race<0)notify(string(rideName[id])+(id==1?"   W 加速   按住 Q 翘头   空格刹车   E 下车":id==2?"   W 蹬车   Shift 冲刺   空格刹车   E 下车":"   W 加速   S 刹车 / 倒车   E 下车"),3.22f);
  }
  void exitRide(){
   if(on<0)return;
@@ -326,7 +334,7 @@ struct Game{
    P2 q=bounds().slide(p,ground.z,1.8f,.334f);
    if(len(q-p)>.25f||occupied(q,ground.z,.347f))continue;
    player=V(q,ground.z);on=-1;facing=r.yaw;velocity={};grounded=true;camZ=ground.z;zoom=5.15f;follow=4.85f;pitch=-.112f;r.vel=r.wheelie=r.liftRate=r.tapTime=r.roll=0;r.brake=true;body.reset();
-   notify("已下车");sound(DOOR);return;
+   stow();notify("已下车");sound(DOOR);return;
   }
   notify("侧面空间不足，请驶到空旷处下车");
  }
@@ -334,7 +342,7 @@ struct Game{
   if(zone||flying||!grounded||wet||player.z>5.42f){notify("请在室外平地上叫车");return;}
   if(on==i){notify("已在驾驶这辆车");return;}
   if(on>=0){exitRide();if(on>=0)return;}
-  if(i<0||i>=RIDE_COUNT)return;P2 f=dir(yaw);float rad=fleet[i].reach+.036f;
+  if(i<0||i>=fleetSize())return;P2 f=dir(yaw);float rad=fleet[i].reach+.036f;
   for(int k=0;k<33;k++){
    float d=k==0?0.f:2.7f+(k-1)/8*1.55f;P2 off=dir(yaw+(k-1)*PI*.75f)*d;
    P2 q=player.xy()+off;V pos(q,bounds().floor(q,player.z+.55f).z);
@@ -352,6 +360,7 @@ struct Game{
   else notify("靠近车辆按 E，或按 1-4 就地叫车");
  }
  int autoTarget()const{
+  if(work.enabled)return -1;
   if(zone==2&&!got(11))return 11;
   if(zone)return -1;
   int pick=-1;float minD=1.e9f;
@@ -399,6 +408,7 @@ struct Game{
   if(player.y<19)return "南门";return "南师广场";
  }
  void beginRace(int id){
+  if(work.enabled)rebuild(true,false);
   auto&r=runs[id];race=id;gate=0;clock=0;countdown=3.15f;toastLeft=0;stampLeft=0;nav=-1;hasCustom=false;cinema=false;
   place(r.start,r.yaw);set(PLAY);trans=0;
   if(id==1){rides[0]=Ride{};rides[0].p=player;rides[0].yaw=r.yaw;ride(0);}
@@ -429,6 +439,7 @@ struct Game{
   for(int i=0;i<n;i++){float r=rand01(i+134);parts.push_back({p,V(dir(i*2.41f)*(1.64f+r*2.01f),1.04f+4.14f*rand01(i+31)),.77f+.52f*r,0,i%3?AMBER:MINT,.043f+.046f*r});}
  }
  void collect(){
+  if(work.enabled)return;
   for(int i=0;i<int(poi.size());i++){
    auto &q=poi[i];if(zone!=q.zone||l2(q.p.xy()-player.xy())>sq(zone?1.5f:on>=0?4.3f:3.35f)||abs(player.z-q.p.z)>4.36f)continue;
    if(nav==i){nav=-1;if(got(i))notify("已到达目的地  ·  "+q.label);}
@@ -471,7 +482,7 @@ struct Game{
   else {newP.x=clamp(newP.x,-976.f,1301.f);newP.y=clamp(newP.y,-109.f,666.f);}
   float step=grounded?.371f:.092f;
   newP=c.slide(newP,player.z,1.81f,.303f,step);
-  if(!zone)for(int i=0;i<RIDE_COUNT;i++){
+  if(!zone)for(int i=0;i<fleetSize();i++){
    const auto&r=rides[i];
    if(abs(r.p.z-player.z)>2.03f)continue;
    V target=r.p;
@@ -507,8 +518,9 @@ struct Game{
   pace=mix(pace,min(moved/dt,50.f),damp(12,dt));
   if(flying){flyingTime+=dt;grounded=false;}
   float lastFacing=facing;
-  if(mag>.1f||(pref.first&&!body.act)||flying){
-   float next=(pref.first||flying||mag<.01f)?yaw:face(wish);
+  // Side steps and backpedalling must not rotate a held tool away from the reticle.
+  if(mag>.1f||(pref.first&&!body.act)||flying||equipped()){
+   float next=(equipped()||pref.first||flying||mag<.01f)?yaw:face(wish);
    facing=turn(facing,next,damp(18,dt));
   }
   body.turning=mix(body.turning,clamp(remainderf(facing-lastFacing,TAU)/dt*.18f,-1.f,1.f),damp(8,dt));
@@ -539,6 +551,7 @@ struct Game{
   r.steer=mix(r.steer,x*m.steer*(1-.65f*r.wheelie)/(1+speed*(cart?.105f:i==3?.082f:.182f)),damp(7.52f,dt));
   float yawDot=clamp(r.vel*m.ratio*tanf(r.steer),-1.67f,1.67f);
   if(stop)yawDot*=1.25f;
+  if(i==EXCAVATOR)yawDot=stop?0.f:x*(1.31f-.47f*sat(speed/m.vmax));
   float newYaw=r.yaw+yawDot*dt;
   P2 h=dir(newYaw);float reach=m.reach,w=m.width;
   P2 q=r.p.xy()+h*(r.vel*dt),want=q;
@@ -550,7 +563,7 @@ struct Game{
    auto g=c.floor(b,r.p.z+.48f);
    if(g.mat==28||g.z<r.p.z-.88f){splash=g.mat==28;blocked=true;break;}
    if(c.ceiling(b,r.p.z+.39f)<r.p.z+(m.clearance+.5f*r.wheelie)){blocked=true;break;}
-   for(int n=0;n<RIDE_COUNT;n++)if(n!=i&&abs(r.p.z-rides[n].p.z)<2.3f){
+   for(int n=0;n<fleetSize();n++)if(n!=i&&abs(r.p.z-rides[n].p.z)<2.3f){
     auto&other=rides[n];P2 od=dir(other.yaw);float al=fleet[n].reach;
     P2 prevPos=other.p.xy()+od*clamp(dot(b-other.p.xy(),od),-al,al);
     auto v=b-prevPos;float gap=w+fleet[n].width;
@@ -585,13 +598,16 @@ struct Game{
   }
   r.roll=mix(r.roll,m.tilt*(1-r.wheelie)*yawDot*min(1.f,speed*.138f),damp(5.47f,dt));
   r.slope=mix(r.slope,clamp(atanf(nextSlope),-.27f,.27f),damp(10.f,dt));
-  if(pref.first||mouseIdle<1.15f)yaw+=remainderf(newYaw-r.yaw,TAU);
+  if(i==EXCAVATOR||pref.first||mouseIdle<1.15f)yaw+=remainderf(newYaw-r.yaw,TAU);
   r.yaw=newYaw;
-  if(mouseIdle>1.08f&&speed>.42f){
+  if(i==EXCAVATOR){
+   for(int j=0;j<2;j++)work.track[j]=pmod(work.track[j]+dt*(r.vel+(j?-1:1)*yawDot*.80f),32.f);
+  }
+  if(i!=EXCAVATOR&&mouseIdle>1.08f&&speed>.42f){
    yaw=turn(yaw,newYaw,damp(pref.first?2.2f:4.16f,dt));
    pitch=mix(pitch,pref.first?-.176f:cart?-.221f:-.185f,damp(1.44f,dt));
   }
-  if(pref.first)yaw=newYaw+clamp(remainderf(yaw-newYaw,TAU),-1.63f,1.63f);
+  if(i!=EXCAVATOR&&pref.first)yaw=newYaw+clamp(remainderf(yaw-newYaw,TAU),-1.63f,1.63f);
   player=r.p;facing=r.yaw;velocity=V(h*r.vel,0);
   drivingTime+=dt;rev=mix(rev,abs(y),damp(4,dt));
   pace=abs(r.vel);distance+=pace*dt;boost=deploy=jog=move=0;
@@ -601,7 +617,7 @@ struct Game{
   if(state==TITLE){time+=dt*.63f;return;}
   if(state==OPENING){time+=dt;if(enter>=2.76f){set(PLAY);hintLeft=13.5f;trans=1;}return;}
   if(state!=PLAY)return;
-  time+=dt;trans=sat(trans+dt*3.68f);mouseIdle+=dt;
+  time+=dt;stepWorks(dt);trans=sat(trans+dt*3.68f);mouseIdle+=dt;
   for(float* p:{&knock,&hintLeft,&stampLeft,&toastLeft,&targetSplit,&finishBeat})*p=max(0.f,*p-dt);
   touchdown=mix(touchdown,0.f,damp(9.7f,dt));
   for(auto&p:parts){p.p+=p.v*dt;p.v.z-=dt*6.5f;p.age+=dt;}
@@ -630,12 +646,19 @@ struct Game{
  void playKey(SDL_Scancode k){
   int digit=numberKey(k);
   if(digit>=0){
-   if(digit>=RIDE_COUNT)performAction(digit-RIDE_COUNT+1);
+   if(digit>=NUMBER_RIDES)performAction(digit-NUMBER_RIDES+1);
    else if(race<0)call(digit);else notify("挑战中按 T 可退出");
    return;
   }
   switch(k){
+   case SDL_SCANCODE_N:panel();break;
+   case SDL_SCANCODE_G:workshopChoice(0);break;
+   case SDL_SCANCODE_Y:workshopChoice(1);break;
+   case SDL_SCANCODE_U:workshopChoice(2);break;
+   case SDL_SCANCODE_BACKSPACE:if(work.enabled)rebuild();else notify("校园完好   ·   N 拆建工坊");break;
    case SDL_SCANCODE_Q:
+    if(digging()){yaw=rides[on].yaw;pitch=-.22f;break;}
+    if(equipped()){if(work.tool==PACK)triggerTags();break;}
     if(on==1){rides[1].tapTime=.41f;if(rides[1].vel<1.71f)notify("按住 W 加速，同时按住 Q 翘头",1.25f);}
     else notify("按 2 骑上电动踏板车，行驶中按住 Q 翘头",1.75f);
     break;
@@ -647,8 +670,8 @@ struct Game{
    case SDL_SCANCODE_V:case SDL_SCANCODE_C:
     if(body.act){body.cancel(true);if(pref.first){notify("返回第一人称",1.25f);break;}}
     pref.first=!pref.first;follow=zoom;dirty=true;
-    if(pref.first){pitch=on<0?-.075f:-.18f;yaw=on<0?yaw:facing;}
-    else pitch=on<0?-.106f:-.194f;
+    if(pref.first){pitch=equipped()?pitch:on<0?-.075f:-.18f;yaw=on<0||digging()?yaw:facing;}
+    else if(!equipped())pitch=on<0?-.106f:-.194f;
     notify(cameraName[pref.first],1.25f);sound(NOTE);break;
    case SDL_SCANCODE_SPACE:
     body.cancel();if(on<0&&!flying&&!(race>=0&&countdown>0)){
@@ -669,7 +692,7 @@ struct Game{
    case SDL_SCANCODE_M:if(race<0){open(MAP);selected=zone?11:max(0,dest());}else notify("挑战中按 T 可退出");break;
    case SDL_SCANCODE_TAB:
     if(race<0&&!zone){nav=nav>=10?-1:nav+1;hasCustom=false;notify(nav<0?"自动指向附近纸雁":"目的地  ·  "+poi[nav].label,1.38f);}break;
-   case SDL_SCANCODE_T:if(race>=0)abortRace();else open(TRIALS);break;
+   case SDL_SCANCODE_T:if(work.enabled){notify("请先在拆建工坊中复原并退出");break;}if(race>=0)abortRace();else open(TRIALS);break;
    case SDL_SCANCODE_F1:case SDL_SCANCODE_H:open(HELP);break;
    case SDL_SCANCODE_L:pref.phase=(pref.phase+1)%4;dirty=true;notify(string("天色  ·  ")+phases[pref.phase],1.6f);sound(NOTE);break;
    case SDL_SCANCODE_P:cinema=!cinema;notify(cinema?"F12 保存照片，P 恢复界面":"已恢复界面");break;
@@ -691,11 +714,11 @@ struct Game{
  bool titleWorld()const{return state==TITLE||((state==HELP||state==SETTINGS||state==TRIALS)&&returnPage==TITLE);}
  FrameState camera(float dt){
   FrameState view;view.quality=pref.quality;view.time=time;view.phase=pref.phase;view.zone=zone;view.boost=boost;
-  view.seat=on;view.velocity=velocity;view.crowds=pref.crowd;view.focus=player+UP*1.1f;view.activeLight=flying?.73f:on>=0?1.24f:.48f;view.fade=.31f+.69f*sstep(0.f,1.f,trans);
+  view.seat=on;view.velocity=velocity;view.crowds=pref.crowd&&!work.enabled;view.focus=player+UP*1.1f;view.activeLight=flying?.73f:on>=0?1.24f:.48f;view.fade=.31f+.69f*sstep(0.f,1.f,trans);
   Camera& c=view.cam;
   float w=wall*.104f;
   if(titleWorld()||state==OPENING){
-   view.zone=0;view.crowds=pref.crowd;view.phase=0;
+   view.zone=0;view.crowds=pref.crowd&&!work.enabled;view.phase=0;
    float t=state==OPENING?sat(enter/2.76f):0.f;
    float a=sstep(0,.73f,t),b=sstep(.5f,1,t);
    V pos={-741+140*sinf(w),-1430+71*cosf(w),1256+70*sinf(w*.8f)};
@@ -724,17 +747,30 @@ struct Game{
    float bob=move*(.015f+.009f*jog)*-cosf(stepClock*2-.4f);
    if(on<0)c.eye=base+UP*(1.656f+bob-touchdown*.48f)+V(dir(yaw)*.079f+rightward(yaw)*(-.012f*sinf(stepClock)*move));
    else{
-    V eyes[]={V(-.306f,.032f,1.624f),V(0,-.241f+.371f*lift,1.543f+.341f*lift),V(0,-.209f,1.547f),V(-.354f,-.302f,1.218f)};
-    c.eye=vehiclePose(on)*eyes[on]+(base-player);
+    V eyes[]={V(-.306f,.032f,1.624f),V(0,-.241f+.371f*lift,1.543f+.341f*lift),V(0,-.209f,1.547f),V(-.354f,-.302f,1.218f),V(-.536f,.187f,2.338f)};
+    c.eye=(digging()?turntable():vehiclePose(on))*eyes[on]+(base-player);
    }
-   c.fw=look(yaw,pitch+lift*.127f);c.fov=(on==2?104.f:on>=0?94.f:86.f)+boost*11.f+jog*2; c.near=.048f;
+   c.fw=look(digging()?rides[on].yaw+work.swivel:yaw,pitch+lift*.127f);c.fov=(on==2?104.f:on>=0?94.f:86.f)+boost*11.f+jog*2; c.near=.048f;
    c.up=unit(UP+V(rightward(yaw)*(on<0?-.028f*lean*deploy:rides[on].roll*.54f)));
    return view;
   }
-  float z=on==0?1.64f:on==1?1.34f+lift*.38f:on==3?1.04f:1.21f;V target=base+UP*(z-touchdown+.189f*deploy);
+  float z=digging()?2.02f:on==0?1.64f:on==1?1.34f+lift*.38f:on==3?1.04f:1.21f;V target=base+UP*(z-touchdown+.189f*deploy);
   if(!zone&&grounded&&on<0)target.z+=.083f;
   c.fw=look(yaw+lift*.735f*sstep(.24f,1.16f,mouseIdle),pitch);float arm=zoom+.16f*jog+.9f*boost+(on>=0?pace*.046f:.0f);
   if(flying)arm+=.693f;
+  if(equipped()){
+   target+=V(rightward(yaw)*.655f,.295f);arm=min(arm,3.74f);
+   V head=base+UP*1.54f;float space=bounds().cast(head,target);
+   target=lerp(head,target,max(0.f,space-.035f));
+  }
+  if(digging()){
+   // A three-quarter follow view shows the linkage and the driver together.
+   float swivelYaw=rides[on].yaw+work.swivel;
+   V lead=V(dir(swivelYaw)*1.27f,-.17f);
+   target+=lead*sat(bounds().cast(target,target+lead)-.03f);
+   c.fw=look(yaw-.554f,clamp(pitch-.055f,-1.4f,.94f));
+   arm=clamp(arm,5.8f,11.7f);
+  }
   if(body.act){
    float a=body.alpha();
    bool leap=body.act==6,duet=body.groupSide!=0&&pref.crowd;
@@ -756,6 +792,7 @@ struct Game{
 
 
 
+ #include "workshop_draw.hpp"
  void drawWorld(Renderer&rr,FrameState view,int w,int h){
   rr.dynamic.clear();Forms root(rr.dynamic);
   bool show=!titleWorld()&&!view.book;
@@ -763,9 +800,9 @@ struct Game{
    int jacket=pref.suit==0?RED:pref.suit==1?JADE:INDIGO;
    auto person=[&](Forms obj,float st){
     if(!playFirst()&&follow<.806f)return;
-    obj.hero(time,stepClock,jog,move,deploy,sat(velocity.z*.077f),boost,body.air,on,st,playFirst(),jacket,body,on==1?rides[1].wheelie:0,on==2?rides[2].crank:0);
+    obj.hero(time,stepClock,jog,move,deploy,sat(velocity.z*.077f),boost,body.air,on,st,playFirst(),jacket,body,on==1?rides[1].wheelie:0,on==2?rides[2].crank:0,equipped()?work.tool:FREE_HANDS,pitch);
    };
-   if(!zone)for(int i=0;i<RIDE_COUNT;i++){
+   if(!zone)for(int i=0;i<fleetSize();i++){
     const auto&r=rides[i];if(l2(r.p-view.cam.eye)>sq(350.f))continue;
     if(on!=i){
      V viewLine=view.focus-view.cam.eye;
@@ -778,8 +815,12 @@ struct Game{
     if(i==0)obj.shuttle(r.spin,r.steer,r.brake&&on==0,lamps);
     else if(i==1)obj.scooter(r.spin,r.steer,r.brake&&on==1,lamps);
     else if(i==2)obj.trailBike(r.spin,r.steer,r.crank,r.brake&&on==2,lamps);
-    else obj.roadster(r.spin,r.steer,r.brake&&on==3,lamps);
-    if(on==i)person(obj,r.steer);
+    else if(i==3)obj.roadster(r.spin,r.steer,r.brake&&on==3,lamps);
+    else obj.digger(work,time,lamps,cab());
+    if(on==i){
+     if(digging())person(obj.local(Z(-work.swivel)*T(-.23f,.15f,.706f)),0);
+     else person(obj,r.steer);
+    }
    }
    if(on<0){
     float facingDraw=body.act?turn(facing,body.stageYaw,body.alpha()):facing;
@@ -799,7 +840,8 @@ struct Game{
      friendObj.hero(time+.81f,ph,run*(1-join),1-join,0,0,0,0,-1,0,false,jacket==INDIGO?JADE:INDIGO,friendPose);
     }
    }
-   if(!cinema&&race<0){
+   if(work.enabled&&!zone)drawWorkshop(root,view);
+   if(!cinema&&race<0&&!work.enabled){
     for(int i=0;i<int(poi.size());i++){
      auto&q=poi[i];if(zone!=q.zone||(got(i)&&nav!=i)||l2(q.p-player)>sq(177.f))continue;
      float ph=time*2.42f+i*1.421f;
@@ -864,15 +906,21 @@ struct Game{
     root.local(T(p.p)*Z(10*p.age)*Y(4*p.age)).box({},V(.9f,.247f,1.64f)*(p.radius*(1-u*u)),p.paint);
    }
   }
+  if(work.enabled&&work.shake>0&&state==PLAY){
+   float k=work.shake*(playFirst()?.091f:.14f);
+   view.cam.eye+=view.cam.right()*(k*sinf(time*95.f))+UP*(k*cosf(time*76.f));
+  }
   rr.draw(view,w,h);
  }
  void start(){
+  if(work.enabled)rebuild(true,false);
   home(false);set(OPENING);trans=1;sound(ARRIVE);toastLeft=stampLeft=0;seen=true;
  }
  void skip(){set(PLAY);trans=1;hintLeft=13.5f;}
- void backToTitle(){home(false);set(TITLE);trans=1;toastLeft=stampLeft=0;}
+ void backToTitle(){if(work.enabled)rebuild(true,false);home(false);set(TITLE);trans=1;toastLeft=stampLeft=0;}
  void advance(const Input&input,float dt){
   steerCamera(input,dt);
+  if(state==PLAY)playTools(input,dt);
   if(state==PLAY&&(race<0||countdown<=0)){
    auto pulse=[&](SDL_Scancode a,SDL_Scancode b){return float(input.tap(a)||input.tap(b));};
    P2 d={pulse(SDL_SCANCODE_D,SDL_SCANCODE_RIGHT)-pulse(SDL_SCANCODE_A,SDL_SCANCODE_LEFT),

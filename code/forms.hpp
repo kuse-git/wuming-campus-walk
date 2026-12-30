@@ -3,6 +3,7 @@
 #include "motion.hpp"
 enum Paint {INK=160,NAVY,CREAM,RED,RUBY,JADE,HONEY,BLUE,SKIN,HAIR,DARK,CHROME,SNOW,STEEL,DEEP,GLASS,RUBBER,AXLE,TANGERINE,SEA,HELM,TEAL,COCOA,SAND,AZURE,INDIGO,CORAL,BROWN,PEACH,PINK,CHESTNUT,OLIVE,
  LIGHT=192,PLASMA,TAIL,HEAD,HOTBLUE,BULB,MINT,MOON,EMERALD,AMBER,SKYBLUE,SKYBRIGHT,WARM,SIGNAL,COOL,DUSK};
+#include "workshop.hpp"
 struct Forms{
  vector<WV>&v;M m;
  Forms(vector<WV>&b,M mat=M::I()):v(b),m(mat){}
@@ -235,6 +236,7 @@ struct Forms{
 
 
  #include "vehicles.hpp"
+ #include "digger.hpp"
  void head(int accent,bool helmet,bool blink,float tilt){
   // Local origin at the neck.
   rod({0,0,-.05f},{0,0,.115f},.064f,SKIN,12);
@@ -332,8 +334,8 @@ struct Forms{
   float z=(sq(upper)-sq(lower)+sq(h))/(2*h);
   return a+f*z+unit(pole-f*dot(pole,f))*sqrtf(max(.0001f,upper*upper-z*z));
  }
- void hero(float t,float ph,float run,float stride,float jet,float lift,float power,float falling,int riding,float steer,bool fps,int jacket=RED,const BodyMotion&motion={},float wheelie=0,float crank=0){
-  const bool seated=riding>=0,cart=riding==0,bike=riding==2,sport=riding==3;
+ void hero(float t,float ph,float run,float stride,float jet,float lift,float power,float falling,int riding,float steer,bool fps,int jacket=RED,const BodyMotion&motion={},float wheelie=0,float crank=0,Tool tool=FREE_HANDS,float aim=0){
+  const bool seated=riding>=0,cart=riding==0||riding==EXCAVATOR,bike=riding==2,sport=riding==3;
   const float pose=seated?0.f:motion.alpha();
   Performance dance{};if(pose>0){
    dance=Performance::pose(motion.act,motion.age);
@@ -441,6 +443,9 @@ struct Forms{
    else if(sport)hand=V(-.354f,.128f,.941f)+(X(-.43f)*Y(-steer*2.14f)).lin({sign*.142f,0,.015f});
    else if(seated)hand=V(0,.604f,1.14f)+Z(-steer).lin({sign*.328f,-.28f,0});
    if(pose>0)hand=lerp(hand,dance.hand[k],pose);
+   if(fps&&!seated&&tool!=FREE_HANDS)continue;
+   if(tool==ROCKET)hand=V(.257f,0,1.49f)+X(aim).lin({sign>0?0.f:-.117f,sign>0?.274f:.474f,-.168f});
+   if(tool==PACK)hand=V(.11f*sign,.43f,1.267f)+V(0,0,.36f*sinf(aim));
    if(fps&&!seated){
     if(jet<.05f&&gait<.1f)continue;
     float arm=jet+.46f*gait;

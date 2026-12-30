@@ -17,9 +17,21 @@ struct Desk:Paper {
    for(int k=0;k<SDL_NUM_SCANCODES&&g.state==PLAY;k++)if(in.pressed[k])g.playKey(static_cast<SDL_Scancode>(k));
    return;
   }
+  // A click choosing a card must not also activate its tool on the next frame.
+  in.mouseDown=false;
   if(g.state==OPENING){
    if(in.click||in.tap(SDL_SCANCODE_RETURN)||in.tap(SDL_SCANCODE_SPACE)||in.tap(SDL_SCANCODE_ESCAPE)||in.tap(SDL_SCANCODE_W))g.skip();
    return;
+  }
+  if(in.tap(SDL_SCANCODE_N)&&(g.state==TITLE||g.state==PAUSE)){
+   if(g.state==TITLE){g.start();g.skip();}
+   g.panel();return;
+  }
+  if(g.state==PAUSE&&g.work.enabled&&in.tap(SDL_SCANCODE_BACKSPACE)){perform(g,89);return;}
+  if(g.state==WORKSHOP){
+   if(in.tap(SDL_SCANCODE_N)){closePage(g);in.click=0;return;}
+   SDL_Scancode keys[]={SDL_SCANCODE_G,SDL_SCANCODE_Y,SDL_SCANCODE_U,SDL_SCANCODE_BACKSPACE};
+   for(int i=0;i<4;i++)if(in.tap(keys[i])){perform(g,i);in.click=0;return;}
   }
   if(g.state==MAP&&in.tap(SDL_SCANCODE_TAB)){g.guidePage();return;}
   if(g.state==GUIDE){
@@ -44,7 +56,7 @@ struct Desk:Paper {
   if(g.state==ACTIONS){
    for(int k=0;k<SDL_NUM_SCANCODES;k++)if(in.pressed[k]){
     int d=numberKey(static_cast<SDL_Scancode>(k));
-    if(d>=RIDE_COUNT){perform(g,d-RIDE_COUNT);return;}
+    if(d>=NUMBER_RIDES){perform(g,d-NUMBER_RIDES);return;}
    }
   }
   if(in.tap(SDL_SCANCODE_ESCAPE)||(in.click==3&&g.state!=MAP)||(g.state==ACTIONS&&in.tap(SDL_SCANCODE_Z))||
@@ -54,7 +66,7 @@ struct Desk:Paper {
   if(g.state==TITLE&&in.tap(SDL_SCANCODE_H)){g.open(HELP);return;}
   if(g.state==TITLE&&in.tap(SDL_SCANCODE_T)){g.open(TRIALS);return;}
   if(g.state==PAUSE&&in.tap(SDL_SCANCODE_M)&&g.race<0){g.open(MAP);g.selected=g.zone?11:max(0,g.dest());return;}
-  int lines=g.state==ACTIONS?NACTS:g.state==TITLE?5:g.state==PAUSE?7:g.state==MAP?12:g.state==SETTINGS?10:g.state==TRIALS?3:g.state==FINISH?3:1;
+  int lines=g.state==WORKSHOP?5:g.state==ACTIONS?NACTS:g.state==TITLE?5:g.state==PAUSE?7:g.state==MAP?12:g.state==SETTINGS?10:g.state==TRIALS?3:g.state==FINISH?3:1;
   int nv=int(in.tap(SDL_SCANCODE_DOWN)||in.tap(SDL_SCANCODE_S))-int(in.tap(SDL_SCANCODE_UP)||in.tap(SDL_SCANCODE_W));
   int nh=int(in.tap(SDL_SCANCODE_RIGHT)||in.tap(SDL_SCANCODE_D))-int(in.tap(SDL_SCANCODE_LEFT)||in.tap(SDL_SCANCODE_A));
   if(g.state==ACTIONS)nv*=3;
@@ -65,7 +77,9 @@ struct Desk:Paper {
   if(nv!=0){g.selected=(g.selected+nv+lines)%lines;g.sound(MENU);}
   if(g.state==MAP&&in.tap(SDL_SCANCODE_G))perform(g,30);
   else if(in.tap(SDL_SCANCODE_RETURN)||in.tap(SDL_SCANCODE_KP_ENTER)||in.tap(SDL_SCANCODE_SPACE)){
+   bool inWorks=g.state==WORKSHOP;
    perform(g,g.state==MAP?31:g.selected);in.click=0;
+   if(inWorks){in.pressed[SDL_SCANCODE_RETURN]=false;g.work.waitRelease=in.held(SDL_SCANCODE_RETURN);}
   }
  }
  void closePage(Game&g){
@@ -95,7 +109,9 @@ struct Desk:Paper {
   if(i<0)return;
   if(i==99){closePage(g);return;}
   switch(g.state){
+   case WORKSHOP:g.workshopChoice(i);break;
    case TITLE:
+    if(i==88){g.start();g.skip();g.panel();}
     if(i==0)g.start();
     if(i==1)g.open(TRIALS);
     if(i==2)g.open(HELP);
@@ -103,6 +119,8 @@ struct Desk:Paper {
     if(i==4)g.quit=true;
     break;
    case PAUSE:
+    if(i==88)g.panel();
+    if(i==89){g.set(PLAY);g.rebuild();}
     if(i==0)g.set(PLAY);
     if(i==1){if(g.race>=0){g.abortRace();g.set(PLAY);}else{g.open(MAP);g.selected=g.zone?11:max(0,g.dest());}}
     if(i==2)g.open(TRIALS);
@@ -165,6 +183,18 @@ struct Desk:Paper {
   text(en,x,box.y+46,13,dim,2,0,2.34f);
   rect({box.x+25,box.y+82,box.w-50,1},white*.128f);
  }
+ void workshopShortcut(Input&in,Box b,bool restore=false){
+  bool hot=item(in,restore?89:88,b,false);
+  shape(b,13,hot?pale:restore?sun:dark*.9f);
+  if(restore){
+   text("一键复原全校",b.cx(),b.cy(),17.6f,dark,1,.5f,1);
+  }else{
+   shape({b.x+13,b.cy()-13,27,26},6,hot?dark:sun);
+   text("N",b.x+26.5f,b.cy()-.5f,15,hot?ivory:dark,2,.5f);
+   text("拆建工坊",b.x+55,b.cy()-.5f,18,hot?dark:ivory,1,0,1.45f);
+   arrow({b.x+b.w-23,b.cy()},16,hot?dark:sun);
+  }
+ }
  void titlePage(Game&g,Input&in){
   float x=clamp(W*.079f,79.f,203.f),y=cy()-264;
   gradient({0,0,W*.31f,H},black*.948f,dark*.841f,true);
@@ -209,6 +239,7 @@ struct Desk:Paper {
    text("WUMING",x,bottom,13.3f,ivory*.68f,2,0,2.46f);rect({x+84,bottom-.5f,35,1},ivory*.44f);
    text("01",x+130,bottom,14.1f,sun,2);
   }
+  workshopShortcut(in,{W-238,36,184,48});
   float rx=W-54;
   if(g.nStamp()){
    Box b={rx-170,bottom-23,170,46};shape(b,14,dark*.67f);
@@ -220,6 +251,10 @@ struct Desk:Paper {
  }
  void pausePage(Game&g,Input&in){
   Box b=header(432,550);headline(in,b,"暂停","PAUSED",0);
+  if(!g.zone&&g.race<0){
+   workshopShortcut(in,{b.x+b.w+19,b.y+9,184,49});
+   if(g.work.enabled)workshopShortcut(in,{b.x+b.w+19,b.y+69,184,49},true);
+  }
   const char*names[]={"继续漫游",g.race>=0?"退出挑战":"校园地图","计时挑战","操作指南","游戏设置","返回书桌","退出游戏"};
   const int icons[]={0,9,1,2,3,7,4};
   float y0=b.y+103.f;
@@ -275,6 +310,7 @@ struct Desk:Paper {
   text("方向键选择    回车表演    移动时结束动作",b.x+29,b.y+498,15.7f,ice);
   text("Z  收起",b.x+b.w-30,b.y+498,15.7f,sun,1,1);
  }
+ #include "workshop_ui.hpp"
  void controls(Game&g,Input&in){
   Box b=header(1056,606);headline(in,b,"操作指南","CONTROLS",2);
   using pair2=pair<string,string>;
@@ -294,7 +330,7 @@ struct Desk:Paper {
   rect({b.cx()-2,b.y+104,1,b.h-178},white*.12f);
   rect({b.x+29,b.y+b.h-63,b.w-58,1},white*.13f);
   goose({b.x+49,b.y+b.h-32},12,sun,pale);
-  text("在校园各处寻找金色纸雁。靠近就能收集，进度会自动保存。",b.x+75,b.y+b.h-32,16,ice);
+  text("N  拆建工坊       G  挖掘机       Y  火箭筒       U  C4 标记       Backspace  复原全校",b.x+75,b.y+b.h-32,16,ice);
   Box z={b.x+b.w-165,b.y+b.h-52,136,39};bool hot=item(in,0,z,false);shape(z,11,hot?pale:sun);
   text("知道了",z.cx(),z.cy(),16.36f,dark,1,.5f,1.72f);
  }
@@ -373,11 +409,16 @@ struct Desk:Paper {
   text("楼栋索引",directoryButton.x+16,directoryButton.cy(),16.8f,dark,1);
   text("108",directoryButton.x+108,directoryButton.cy(),16.8f,forest,2);
   text("TAB",directoryButton.x+168,directoryButton.cy(),15.5f,dark,2);
-  text(fmt("已收集纸雁   %02d / 12",g.nStamp()),b.x+b.w-149,b.y+42,16.37f,sun,1,1,.4f);
+  text(g.work.enabled?fmt("拆建工坊    已拆 %02d / %02d",g.sites().down(),g.sites().total):fmt("已收集纸雁   %02d / 12",g.nStamp()),b.x+b.w-149,b.y+42,16.37f,sun,1,1,.4f);
   Box m={b.cx()-580,b.y+101,1160,435};
   image(m,{2,0},{3,1},white);
   auto here=[&](P2 a){return P2(m.x+(a.x+1040)*m.w/2400,m.y+(750-a.y)*m.h/900);};
   auto there=[&](P2 p){return P2((p.x-m.x)*2400/m.w-1040,750-(p.y-m.y)*900/m.h);};
+  if(g.work.enabled)for(int i=1;i<SiteMap::count;i++){
+   if(g.sites().block[i].fall>0||g.work.has(i)){
+    auto center=here(g.sites().block[i].box.mid().xy());workBadge(center,g.work.has(i));
+   }
+  }
   P2 hereNow=here(g.zone?g.poi[2].p.xy():g.player.xy());
   float r=13.4f;
   array<P2,12> dirs={P2(-59,29),P2(60,-35),P2(-55,1),P2(-8,-43),P2(-74,-22),P2(0,-48),P2(24,39),P2(-26,39),P2(51,16),P2(1,-39),P2(-8,-45),P2(50,-17)};
@@ -415,8 +456,8 @@ struct Desk:Paper {
   if(pin!=-1&&pin!=g.selected)drawLabel(pin);
   drawLabel(g.selected);
   if(g.hasCustom){auto a=here(g.custom.xy());circle(a,11,blue);icon(5,a,7.33f,white);}
-  if(!g.zone)for(int j=0;j<RIDE_COUNT;j++){
-   auto v=here(g.rides[j].p.xy());if(len(hereNow-v)>25&&len(dot[g.selected]-v)>20){circle(v,9,deep);text(to_string(j+1),v.x,v.y,12,sun,2,.5f);}
+  if(!g.zone)for(int j=0;j<g.fleetSize();j++){
+   auto v=here(g.rides[j].p.xy());if(len(hereNow-v)>25&&len(dot[g.selected]-v)>20){circle(v,9,deep);text(j==EXCAVATOR?"G":to_string(j+1),v.x,v.y,12,sun,2,.5f);}
   }
   float gap=1.e5f;
   for(P2 place:dot)gap=min(gap,len(place-hereNow));
@@ -459,11 +500,16 @@ struct Desk:Paper {
     P2 d=(a-g.player).xy()*z;d.y=-d.y;
     if(len(d)>r)d=unit(d)*r;return p+d;};
    if(g.race<0){
-    for(int i=0;i<11;i++)if(!g.got(i)&&len((g.poi[i].p-g.player).xy())*z<radius-7){
+    if(g.work.enabled)for(int i=1;i<SiteMap::count;i++){
+     auto &model=g.sites().block[i];
+     if(!model.faces||(model.fall<=0&&!g.work.has(i)))continue;
+     if(len((model.box.mid()-g.player).xy())*z<radius-9)workBadge(uv(model.box.mid(),radius-9),g.work.has(i));
+    }
+    if(!g.work.enabled)for(int i=0;i<11;i++)if(!g.got(i)&&len((g.poi[i].p-g.player).xy())*z<radius-7){
      P2 v=uv(g.poi[i].p,radius-7);circle(v,5.5f,deep);circle(v,3.48f,sun);
     }
-    for(int i=0;i<RIDE_COUNT;i++)if(g.on!=i&&len((g.rides[i].p-g.player).xy())*z<radius-9){
-     P2 v=uv(g.rides[i].p,radius-9);if(len(v-p)>14){circle(v,6.49f,deep);text(to_string(i+1),v.x,v.y,9.7f,foam,2,.5f);}
+    for(int i=0;i<g.fleetSize();i++)if(g.on!=i&&len((g.rides[i].p-g.player).xy())*z<radius-9){
+     P2 v=uv(g.rides[i].p,radius-9);if(len(v-p)>14){circle(v,6.49f,deep);text(i==EXCAVATOR?"G":to_string(i+1),v.x,v.y,9.7f,foam,2,.5f);}
     }
    }
    if(g.race>=0||g.hasCustom||g.dest()>=0){
@@ -482,6 +528,7 @@ struct Desk:Paper {
    circle({p.x,p.y-radius},10.4f,dark);text("N",p.x,p.y-radius-.3f,12.8f,ivory,2,.5f);
    circle({p.x,p.y+radius},11,dark);text("M",p.x,p.y+radius,12.4f,ivory,2,.5f);
   }
+  if(g.work.enabled)return;
   float x=g.zone?30:178;
   string loc=g.location();float ww=max(135.f,width(loc,18.1f,1)+50);
   shape({x,36,ww,37},12,dark*.785f);
@@ -569,8 +616,9 @@ struct Desk:Paper {
   if(g.toastLeft>0&&g.race<0&&!got){
    float a=sat(g.toastLeft*4.5f);
    auto w=width(g.notification,15.6f)+44;
-   shape({cx()-w*.5f,66,w,37},15,dark*(.769f*a));
-   text(g.notification,cx(),84,15.6f,ivory*a,0,.5f);
+   float y=g.work.enabled?122.f:84.f;
+   shape({cx()-w*.5f,y-18,w,37},15,dark*(.769f*a));
+   text(g.notification,cx(),y,15.6f,ivory*a,0,.5f);
   }
  }
  void drivePanel(Game&g){
@@ -630,8 +678,8 @@ struct Desk:Paper {
   else if(g.flying)actions={{"Space","上升"},{"Ctrl","下降"},{"Shift","加速"}};
   else if(g.zone)actions={{"WASD","走动"},{"E","进出"},{"Z","动作"},{"M","地图"},{"H","帮助"}};
   else if(g.race==0)actions={{"WASD","方向"},{"Shift","奔跑"},{"Space","跳跃"}};
-  else if(g.hintLeft>0)actions={{"WASD","移动"},{"Shift","奔跑"},{"Space","跳跃"},{"1-4","叫车"},{"Z","动作"},{"F","飞行"},{"M","地图"},{"H","帮助"}};
-  else actions={{"1-4","叫车"},{"Z","动作"},{"F","飞行"},{"M","地图"},{"T","挑战"},{"H","帮助"}};
+  else if(g.hintLeft>0)actions={{"WASD","移动"},{"Shift","奔跑"},{"Space","跳跃"},{"1-4","叫车"},{"Z","动作"},{"F","飞行"},{"M","地图"},{"N","工坊"},{"H","帮助"}};
+  else actions={{"1-4","叫车"},{"Z","动作"},{"F","飞行"},{"M","地图"},{"T","挑战"},{"N","拆建工坊"},{"H","帮助"}};
   if(g.race>=0){actions.emplace_back("R","复位");actions.emplace_back("T","退出");}
   else if(g.on>=0){actions.emplace_back("E","下车");actions.emplace_back("M","地图");}
   else if(g.flying){actions.emplace_back("F","收起");actions.emplace_back("M","地图");}
@@ -664,6 +712,10 @@ struct Desk:Paper {
   gradient({0,0,W,135},black*.235f,black*0);
   gradient({0,H-138,W,138},black*0,black*.249f);
   radar(g);
+  if(g.work.enabled){
+   if(g.toastLeft<=0&&(g.nav>=0||g.hasCustom))bearing(g,cam);
+   workshopHUD(g,cam);drivePanel(g);toast(g);return;
+  }
   if(g.race<0)compass(g);
   if((g.race<0||g.countdown<=0)&&g.toastLeft<=0&&g.stampLeft<=0)bearing(g,cam);
   hints(g);spot(g);drivePanel(g);trialHud(g);toast(g);
@@ -694,6 +746,7 @@ struct Desk:Paper {
    if(g.state==PAUSE)pausePage(g,in);
    if(g.state==HELP)controls(g,in);
    if(g.state==ACTIONS)actionsPage(g,in);
+   if(g.state==WORKSHOP)workPage(g,in);
    if(g.state==TRIALS)challenges(g,in);
    if(g.state==SETTINGS)settings(g,in);
    if(g.state==FINISH)results(g,in);

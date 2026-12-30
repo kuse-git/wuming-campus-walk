@@ -70,7 +70,7 @@ struct Campus {
    float s=min({area.w*.91f/1280,area.h*.893f/720,1.5f});
    int t=max(40,int(s*80));width=t*16;height=t*9;
   }
-  win=SDL_CreateWindow("南师漫游   ·   南宁师范大学  武鸣校区   v1.1.0",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,width,height,
+  win=SDL_CreateWindow("南师漫游   ·   南宁师范大学  武鸣校区   v1.2.0",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,width,height,
    SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE|SDL_WINDOW_ALLOW_HIGHDPI|(test?SDL_WINDOW_HIDDEN:SDL_WINDOW_SHOWN));
   check(win!=nullptr,string("OpenGL 4.3 window. ")+SDL_GetError());
   SDL_SetWindowMinimumSize(win,800,450);
@@ -93,7 +93,7 @@ struct Campus {
   }
   note(1.f,"准备出发");frameTime=1/60.f;
   buttons.gameMode();
-  say(fmt("Ready 1.1.0 %.3f s %d x %d audio %d keyboard %s",nowS()-start,w,h,int(audio.dev),buttons.gameOnly()?"game":"fallback"));
+  say(fmt("Ready 1.2.0 %.3f s %d x %d audio %d keyboard %s",nowS()-start,w,h,int(audio.dev),buttons.gameOnly()?"game":"fallback"));
  }
  void toggleFull(){
   game.requestFull=false;if(test)return;
@@ -127,13 +127,13 @@ struct Campus {
     case SDL_CONTROLLER_BUTTON_X:k=p?SDL_SCANCODE_E:SDL_SCANCODE_G;break;
     case SDL_CONTROLLER_BUTTON_Y:k=SDL_SCANCODE_F;break;
     case SDL_CONTROLLER_BUTTON_START:k=SDL_SCANCODE_ESCAPE;break;
-    case SDL_CONTROLLER_BUTTON_BACK:k=SDL_SCANCODE_M;break;
+    case SDL_CONTROLLER_BUTTON_BACK:k=alt?SDL_SCANCODE_N:SDL_SCANCODE_M;break;
     case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:k=SDL_SCANCODE_LSHIFT;break;
     case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER:k=SDL_SCANCODE_V;break;
-    case SDL_CONTROLLER_BUTTON_LEFTSTICK:k=p&&game.on==1?SDL_SCANCODE_Q:SDL_SCANCODE_TAB;break;
-    case SDL_CONTROLLER_BUTTON_RIGHTSTICK:k=SDL_SCANCODE_R;break;
+    case SDL_CONTROLLER_BUTTON_LEFTSTICK:k=p&&(game.on==1||game.digging()||game.equipped())?SDL_SCANCODE_Q:SDL_SCANCODE_TAB;break;
+    case SDL_CONTROLLER_BUTTON_RIGHTSTICK:k=p&&(game.digging()||game.equipped())?SDL_SCANCODE_RETURN:SDL_SCANCODE_R;break;
     case SDL_CONTROLLER_BUTTON_DPAD_UP:k=alt?SDL_SCANCODE_Z:p?SDL_SCANCODE_T:SDL_SCANCODE_UP;break;
-    case SDL_CONTROLLER_BUTTON_DPAD_DOWN:k=p?SDL_SCANCODE_L:SDL_SCANCODE_DOWN;break;
+    case SDL_CONTROLLER_BUTTON_DPAD_DOWN:k=alt&&game.work.enabled?SDL_SCANCODE_BACKSPACE:p?SDL_SCANCODE_L:SDL_SCANCODE_DOWN;break;
     case SDL_CONTROLLER_BUTTON_DPAD_LEFT:k=alt?SDL_SCANCODE_3:p?SDL_SCANCODE_1:SDL_SCANCODE_LEFT;break;
     case SDL_CONTROLLER_BUTTON_DPAD_RIGHT:k=alt?SDL_SCANCODE_4:p?SDL_SCANCODE_2:SDL_SCANCODE_RIGHT;break;
    }

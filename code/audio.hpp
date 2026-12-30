@@ -12,7 +12,7 @@ struct Wave {
  }
 };
 struct Speaker {
- enum { MUSIC,PARK,ENGINE,TURBINE,WIND,BOUNCE,IGNITION,STEP0,STEP1,STEP2,STEP3,STEP4,STEP5,CLICK,AIR,CHORD,PAPER,NCLIPS };
+ enum { MUSIC,PARK,ENGINE,TURBINE,WIND,BOUNCE,IGNITION,STEP0,STEP1,STEP2,STEP3,STEP4,STEP5,CLICK,AIR,CHORD,PAPER,HYDRAULIC,ZIP,BRICKS,REPAIR,NCLIPS };
  array<Wave,NCLIPS>wave;
  struct Voice{
   int id=-1;float current=0,gain=0,speed=1,rate=1,pan=0;double pos=0;
@@ -25,7 +25,7 @@ struct Speaker {
  float overall=0,aim=0,fx=.6f;
  void init(bool live){
   int i=0;
-  for(auto part:{"journey","grove","cart","jet","wind","bounce","start","shoe0","shoe1","shoe2","shoe3","shoe4","shoe5","soft","loft","note","page"})wave[i++].load(part);
+  for(auto part:{"journey","grove","cart","jet","wind","bounce","start","shoe0","shoe1","shoe2","shoe3","shoe4","shoe5","soft","loft","note","page","hydraulic","zip","blocks","repair"})wave[i++].load(part);
   for(int j=0;j<NLOOPS;j++)channel[j]=Voice(j,0,1);
   if(!live)return;
   if(SDL_InitSubSystem(SDL_INIT_AUDIO)!=0){say(SDL_GetError());return;}
@@ -88,7 +88,7 @@ struct Speaker {
   channel[PARK].gain=effects*(title?.105f:inside?.083f:master*(g.pref.phase<2?.291f:.182f))*(g.flying?.5f:1.f);
   channel[PARK].rate=g.pref.phase<2?1.f:.792f;
   channel[ENGINE].gain=(g.on<0||g.on==2)?0:effects*master*(.072f+.273f*v+.084f*g.rev);
-  channel[ENGINE].rate=(g.on==1?.85f:g.on==3?.726f:.584f)+(g.on==3?.938f:.511f)*v+.076f*g.rev;
+  channel[ENGINE].rate=(g.on==4?.42f:g.on==1?.85f:g.on==3?.726f:.584f)+(g.on==3?.938f:.511f)*v+.076f*g.rev;
   channel[TURBINE].gain=effects*master*(g.flying?.188f+.092f*g.boost+.042f*sat(abs(g.velocity.z)*.1f):0);
   channel[TURBINE].rate=.875f+.38f*g.boost+.05f*sat(abs(g.velocity.z)*.1f);
   channel[WIND].gain=effects*master*.298f*sstep(6.f,34.f,len(g.velocity));
@@ -112,6 +112,11 @@ struct Speaker {
     case SNAP:cue(CLICK,.34f,1.54f);cue(CLICK,.27f,1.21f,0,.073f);break;
     case ARRIVE:cue(PAPER,.167f,.74f);cue(CHORD,.367f,1.36f);break;
     case MENU:cue(CLICK,.164f,1.62f);break;
+    case SCOOP:cue(HYDRAULIC,.5f,1.67f);break;
+    case LAUNCH:cue(ZIP,.325f,1.71f);cue(AIR,.412f,1.32f);break;
+    case SPLIT:cue(BRICKS,.77f,.81f);cue(BRICKS,.21f,1.43f,.19f,.095f);break;
+    case CRACK:cue(BRICKS,.362f,1.48f);break;
+    case REBUILD:cue(REPAIR,.625f,1.14f);break;
    }
   }
   g.sounds.clear();

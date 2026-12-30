@@ -62,11 +62,13 @@
    text(n,row.x+20,row.cy(),13.8f,active?forest:foam,2,.5f);
    float sz=clamp((row.w-45.f)/max(width(places[i].name,16.f,1),1.f)*16,13.6f,16.f);
    text(places[i].name,row.x+43,row.cy(),sz,active?dark:ivory,1);
+   if(g.work.enabled&&(g.sites().block[i+1].fall>0||g.work.has(i+1)))workBadge({row.x+row.w-13,row.cy()},g.work.has(i+1));
   }
   auto badge0=[&](int i,bool hi){
    P2 p=dots[i];
    circle(p,hi?14.f:10.15f,deep);circle(p,hi?12.f:8.99f,hi?sun:dark);
    text(to_string(i-first+1),p.x,p.y-.11f,hi?13.f:11.45f,hi?dark:ivory,2,.5f);
+   if(g.work.enabled&&(g.sites().block[i+1].fall>0||g.work.has(i+1)))workBadge(p+P2(8,-7),g.work.has(i+1));
   };
   for(int i=first;i<=last;i++)if(i!=index&&i!=pin)badge0(i,false);
   if(pin>=0)badge0(pin,true);
