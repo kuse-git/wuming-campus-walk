@@ -1,9 +1,11 @@
 #define CAMPUS_SURVEY
 #include "../code/app.hpp"
+#include "demo.hpp"
 int main(int argc,char**argv){
  auto pack=make_unique<Campus>();auto&a=*pack;auto&g=a.game;
  try{
-  a.boot(true);a.test=true;int w=1280,h=720;
+  bool full=argc>1&&string(argv[1])=="showcase";
+  a.boot(true,full);a.test=true;int w=a.w,h=a.h;
   if(argc>1&&string(argv[1])=="hd"){SDL_SetWindowSize(a.win,1920,1080);a.measure();w=1920;h=1080;}
   fs::create_directories("../tests/views");
   auto shot=[&](const string&n){glFinish();glCheck("review");capture("../tests/views/"+n+".jpg",w,h);};
@@ -14,6 +16,10 @@ int main(int argc,char**argv){
    v.focus=V(aim.xy(),min(aim.z,12.f));v.fade=1.f;v.activeLight=0;
    g.drawWorld(a.gfx,v,w,h);shot(name);
   };
+  if(argc>1&&(string(argv[1])=="workshop"||string(argv[1])=="rough"||string(argv[1])=="showcase")){
+   #include "workshop.inl"
+   return 0;
+  }
   if(argc>1&&string(argv[1])=="plan"){
    SDL_SetWindowSize(a.win,4100,1874);a.measure();w=a.w;h=a.h;
    float angle=2.f*atanf(tanf(57.59763f*.5f*D2R)*min(1.f,1.8f*h/w))/D2R;

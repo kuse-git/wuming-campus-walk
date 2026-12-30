@@ -4,7 +4,7 @@
 struct MoviePipe{
  HANDLE sink=nullptr,proc=nullptr;
  vector<unsigned char> data;
- void start(int width,int height){
+ void start(int width,int height,bool workshop=false){
   SECURITY_ATTRIBUTES attr={sizeof(SECURITY_ATTRIBUTES),nullptr,TRUE};
   HANDLE source;
   check(CreatePipe(&source,&sink,&attr,1024*1024)!=0,"Video input");
@@ -16,7 +16,7 @@ struct MoviePipe{
   wchar_t path[MAX_PATH*3]={};
   check(SearchPathW(nullptr,L"ffmpeg.exe",nullptr,MAX_PATH*3,path,nullptr)>0,"FFmpeg required by studio recorder");
   wstring cmd=L"ffmpeg.exe -v error -y -f rawvideo -pix_fmt rgb24 -s "+to_wstring(width)+L"x"+to_wstring(height)+
-    L" -framerate 60 -i pipe:0 -an -vf vflip,scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -threads 6 -preset fast -crf 17 -g 120 -pix_fmt yuv420p -movflags +faststart ../tests/demo_video.mp4";
+    L" -framerate 60 -i pipe:0 -an -vf vflip,scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -threads 6 -preset fast -crf 17 -g 120 -pix_fmt yuv420p -movflags +faststart "+(workshop?L"../tests/workshop_video.mp4":L"../tests/demo_video.mp4");
   check(CreateProcessW(path,cmd.data(),nullptr,nullptr,TRUE,CREATE_NO_WINDOW,nullptr,nullptr,&si,&pi)!=0,"launch video encoder");
   CloseHandle(log);CloseHandle(source);CloseHandle(pi.hThread);proc=pi.hProcess;
   data.resize(width*height*3);
