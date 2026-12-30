@@ -1,0 +1,16 @@
+# Preserve the original source archive's text and compiled data byte-for-byte.
+* -text
+*.npz binary
+*.npy binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.wm binary
+*.ogg binary
+*.ttf binary
+*.a binary
+*.dll binary
+vendor/** linguist-vendored
+scene-source/** linguist-generated
+build/survey/*.json linguist-generated
+game/data/*.info linguist-generated
