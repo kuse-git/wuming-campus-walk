@@ -4,6 +4,7 @@ flat in float vMat;
 in vec4 vAux;
 in vec3 vBook;
 uniform float mode,turn;
+uniform vec4 breaking, dent;
 uniform sampler2DArray leaves;
 #ifndef SHADOW
 #include common.glsl
@@ -375,6 +376,29 @@ void main(){
     vec3 dP=pilot-p;
     C+=base*vec3(1.28,1.05,.76)*(night*lampPower*(.29+.71*abs(dot(N,normalize(dP+.0001))))/(1.+.21*dot(dP,dP)));
    }
+   #if !defined(TREE) && !defined(ACTOR)
+   if(breaking.w>.001){
+    vec3 delta=p-dent.xyz;
+    float radius=length(delta);
+    if(radius<5.2){
+     // Branching seams spread across the impacted panels. Reuse the same
+     // procedural field on adjacent surfaces so lettering stays in place.
+     vec2 uv=vec2(delta.x+delta.y*.93,delta.z-.12*delta.y);
+     float arc=atan(uv.y,uv.x+.0001);
+     float jitter=sin(radius*17.+sin(arc*7.))*.37+sin(radius*47.)*.11;
+     float seam=abs(sin(arc*4.5+sin(arc*6.)*.54+jitter))*radius;
+     float split=1.-smoothstep(.012,.095+dist*.0014,seam);
+     float strength=1.-smoothstep(.21,3.1+sin(arc*5.)*.87,radius);
+     float flare=sat((dent.w-.5)*1.73)*(1.-smoothstep(.0,.52,breaking.z));
+     C=mix(C,vec3(.024,.017,.011),.9*split*strength);
+     C+=vec3(1.89,.712,.12)*strength*(split*(.35+flare)+.21*flare);
+    }
+    if(breaking.z>0.){
+     float wave=abs(p.z-breaking.w*(1.05-1.86*breaking.z));
+     C+=vec3(.39,.17,.043)*(1.-smoothstep(.0,2.85,wave));
+    }
+   }
+   #endif
    C=atmos(C,-V,dist);
   }
  else if(vBook.z>9. && p.y>810.){

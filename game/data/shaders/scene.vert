@@ -1,5 +1,6 @@
 #version 430
 uniform mat4 vp;
+uniform vec4 breaking, dent;
 uniform float grow, tick,mode,turn;
 out vec3 vBook;
 in vec3 pos;
@@ -82,6 +83,26 @@ void main(){
  }else if(grow<2.0){
   float t=smoothstep(-.03,.38,grow-b);
   p.z=min(p.z,0.)+max(0.,p.z)*(.001+.999*t);
+ }
+ #endif
+ #if !defined(TREE) && !defined(ACTOR)
+ // The original vertices stay on the GPU. The same animation is used for the
+ // scene, its reflection and the shadow pass. Every face keeps one motion seed.
+ if(breaking.w>0.001 && mode<0.5){
+  float seed=fract(sin(float(gl_VertexID/4)*.038731)*43671.47);
+  float chipped=clamp(dent.w,0.,1.)*(1.-smoothstep(1.4,6.2,distance(dent.xyz,p)));
+  float v=breaking.z;
+  float delay=clamp(length(p.xy-dent.xy)*.00225,0.,.15);
+  float t=clamp((v-delay)/(.82-delay+.12*seed),0.,1.);
+  float tilt=sin(t*3.14159265);
+  vec2 outward=normalize(p.xy-breaking.xy+vec2(.01));
+  float angle=seed*6.2831853;
+  vec2 shift=vec2(cos(angle),sin(angle));
+  p.xy+=(outward*(.16+seed*1.07)+shift*(seed*.91))*tilt;
+  p.xy+=shift*chipped*.22*tilt;
+  p.z-=max(0.,p.z+1.4)*min(1.,t*t*1.22);
+  p.z+=tilt*(seed*seed*1.33-.92);
+  vAux.z*=1.-chipped*.56*tilt;
  }
  #endif
  vNormal=n;
