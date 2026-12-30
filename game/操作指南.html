@@ -58,13 +58,13 @@ code{font-size:14px;overflow-wrap:anywhere;background:#e5eeeb;padding:2px 4px}
 footer{margin-top:64px;padding:30px 0;background:#e5ece8;font-size:13px;color:var(--mute)}
 footer .wrap{display:flex;justify-content:space-between;gap:20px}
 footer a{color:var(--jade);font-weight:bold;white-space:nowrap}
-@media(max-width:800px){.wrap{padding:0 24px}nav{gap:13px}nav .brand{font-size:16px;letter-spacing:0;gap:6px}nav a{font-size:13px}.duo,.controls,.courses{grid-template-columns:1fr}.hero{min-height:338px}.hero p{font-size:14px}section{padding-top:42px}.map figure{order:1}h2{font-size:26px}.mode{gap:13px}dl div{grid-template-columns:39% auto}nav a:nth-child(4){display:none}}
+@media(max-width:800px){.wrap{padding:0 24px}nav{gap:13px}nav .brand{font-size:16px;letter-spacing:0;gap:6px}nav a{font-size:13px}.duo,.controls,.courses{grid-template-columns:1fr}.hero{min-height:338px}.hero p{font-size:14px}section{padding-top:42px}.map figure{order:1}h2{font-size:26px}.mode{gap:13px}dl div{grid-template-columns:39% auto}nav a:nth-child(5),nav a:nth-child(6){display:none}}
 @media(max-width:475px){.wrap{padding:0 16px}nav{height:60px;gap:11px}nav img{width:28px}nav a:nth-child(2){display:none}.hero{min-height:306px}.hero p{letter-spacing:1px}kbd{padding:3px 6px}.duo{gap:18px}li{font-size:15px}section h2{font-size:25px}}
 @media print{header,.hero a{display:none}.hero{background:none;color:var(--ink);min-height:110px}.hero:after{display:none}.kicker{color:var(--jade)}.hero .wrap{padding:10px 38px}section{padding-top:26px}figure,.courses{break-inside:avoid}article{background:white;color:var(--ink);border:1px solid var(--line)}article p,article b{color:var(--ink)}}
 </style>
 </head>
 <body id="top">
-<header><nav class="wrap"><a class="brand" href="#top"><img src="data/icon.png" alt="">南师漫游</a><a href="#begin">开始</a><a href="#keys">按键</a><a href="#map">地图</a><a href="#run">挑战</a><a href="#help">常见问题</a></nav></header>
+<header><nav class="wrap"><a class="brand" href="#top"><img src="data/icon.png" alt="">南师漫游</a><a href="#begin">开始</a><a href="#workshop">拆建工坊</a><a href="#keys">按键</a><a href="#map">地图</a><a href="#run">挑战</a><a href="#help">常见问题</a></nav></header>
 <div class="hero"><div class="wrap"><div class="kicker">WUMING CAMPUS WALK</div><h1>南师漫游</h1><p>南宁师范大学 · 武鸣校区</p><a href="#begin">第一次进校园 ↓</a></div></div>
 <main class="wrap">
 <section id="begin"><div class="over">01 &nbsp; FIRST STEPS</div><h2>从南门出发</h2><div class="duo"><div>
@@ -77,7 +77,23 @@ footer a{color:var(--jade);font-weight:bold;white-space:nowrap}
 </div><figure><img src="data/gallery/gameplay.jpg" alt="第三人称站在南门，两侧为观光车和踏板车"><figcaption>南门前庭。左侧是观光车，右侧是电动踏板车。</figcaption></figure></div>
 <div class="info"><strong>第一次飞行建议</strong>　先步行穿过门拱，再按 <kbd>F</kbd>。飞过南师广场，朝图书馆圆形天窗前进。想平飞就把视线放平，抬头或低头向前飞会改变高度。</div>
 </section>
-<section id="keys"><div class="over">02 &nbsp; CONTROLS</div><h2>随时按 H 查看操作</h2>
+<section id="workshop"><div class="over">02 &nbsp; MODEL WORKSHOP　 /　1.2.0</div><h2>按 N 进入拆建工坊</h2>
+<div class="duo">
+<figure><img loading="lazy" src="data/gallery/workshop.jpg" alt="拆建工坊的三个工具卡片和一键复原全校按钮"><figcaption>在书本主界面或室外漫游时按 N。也可点击主界面右上角的「拆建工坊」。</figcaption></figure>
+<div><h3>开动挖掘机</h3><p>在室外平地按 <kbd>G</kbd> 上车。用 <kbd>W</kbd> 和 <kbd>S</kbd> 前进、倒车，<kbd>A</kbd> 和 <kbd>D</kbd> 原地转向，空格刹车。转动鼠标控制上部转台，<kbd>Q</kbd> 回正，<kbd>V</kbd> 进出驾驶室视角，<kbd>E</kbd> 下车。</p>
+<p>靠近模型，等铲斗前方的圆环变成金色。按住<strong>鼠标左键</strong>连续挥铲，第一铲留下裂纹，第二铲让模型散落。等倒塌结束就能走进腾出的空地。</p></div>
+</div>
+<div class="duo mode">
+<div><h3>试试另外两种工具</h3>
+<p><kbd>Y</kbd> 拿起火箭筒。准星变金色后按左键发射。右键或再按一次 Y 收起。</p>
+<p><kbd>U</kbd> 选择 C4。靠近模型按左键放置标记，再点同一组可撤下。最多保留 6 组，右键或 <kbd>Q</kbd> 一起触发。地图上的金点和红叉分别表示已标记和已拆除。</p>
+<p>用键盘时，<kbd>Enter</kbd> 也可以代替左键。漫游时按 <kbd>N</kbd> 随时换工具。</p></div>
+<figure><img loading="lazy" src="data/gallery/digger.jpg" alt="搭载玩家的履带挖掘机，转台和机械臂可独立转动"><figcaption>第三人称可以观察铲斗和履带，切到驾驶室可看清前方。</figcaption></figure>
+</div>
+<div class="info"><strong>一键复原</strong>　按 <kbd>Backspace</kbd>，或按 <kbd>N</kbd> 点击「一键复原全校」。暂停菜单里也有同名按钮。复原会清除标记、飞行中的道具和碎块，保留工坊模式。如果站在即将复原的模型内，角色会回到附近入口。</div>
+<p>校园中有 89 组可拆模型，部分连廊和楼翼会跟随主体一起拆除。道路、树木和桥梁保留。工坊暂时关闭校园人流、收集和室内漫游。选择「复原并退出工坊」即可继续探索和挑战。拆建状态不会写入存档。</p>
+</section>
+<section id="keys"><div class="over">03 &nbsp; CONTROLS</div><h2>随时按 H 查看操作</h2>
 <div class="controls">
 <div><h3>走路与视角</h3><dl>
 <div><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>前后左右移动，也可用方向键</dd></div>
@@ -126,7 +142,7 @@ footer a{color:var(--jade);font-weight:bold;white-space:nowrap}
 
 
 
-<section id="map"><div class="over">03 &nbsp; LANDMARKS</div><h2>7 个分区，108 个地点</h2>
+<section id="map"><div class="over">04 &nbsp; LANDMARKS</div><h2>7 个分区，108 个地点</h2>
 <div class="duo map"><figure><img loading="lazy" src="data/gallery/directory.jpg" alt="桂园分区的楼栋索引"></figure><div><h3>直接找到宿舍和教学楼</h3><p>按 <kbd>M</kbd>，再按 <kbd>Tab</kbd> 或点击“楼栋索引”。按 <kbd>1</kbd> 到 <kbd>7</kbd> 或左右方向键换分区，用上下键或滚轮选择。按 <kbd>Enter</kbd> 到达就近空地，按 <kbd>G</kbd> 只设置蓝色指引。鼠标双击列表或编号也能前往。</p><p>例如要去校医务室，选第 6 区“桂园”，再选第 3 项。按 Tab 返回纸雁地图。</p></div></div><br>
 <div class="duo map"><figure><img loading="lazy" src="data/gallery/map.jpg" alt="校园地图，标出了十二个纸雁位置"></figure><div>
 <h3>收集 12 只金色纸雁</h3><p>按 <kbd>M</kbd> 进入校园地图。用方向键或鼠标单击地标，再按 <kbd>G</kbd> 追踪。选中后按 <kbd>Enter</kbd> 快速前往，也可以直接双击地标。</p>
@@ -135,7 +151,7 @@ footer a{color:var(--jade);font-weight:bold;white-space:nowrap}
 </div></div>
 <div class="info"><strong>去阅览室</strong>　到图书馆，沿正面台阶走到书本标记，按 <kbd>E</kbd> 进馆。走向中庭右侧的书本，再按 <kbd>E</kbd>。返回时走近青色出口标记即可按 E 离开。室内仅开放步行。</div>
 </section>
-<section id="run"><div class="over">04 &nbsp; TIME TRIALS</div><h2>试试三条计时路线</h2>
+<section id="run"><div class="over">05 &nbsp; TIME TRIALS</div><h2>试试三条计时路线</h2>
 <p>按 <kbd>T</kbd> 选择挑战，倒计时结束后依次穿过金色检查环。青色环提示下一段的方向。即使超过目标时间，完成路线也能记录成绩。</p>
 <div class="courses">
 <article><b>01　/　目标 82 秒</b><h3>环场一圈</h3><p>在主体育场的红跑道上奔跑，沿弯道通过 16 个检查点。按住 Shift，用鼠标调整前进方向。</p></article>
@@ -143,8 +159,8 @@ footer a{color:var(--jade);font-weight:bold;white-space:nowrap}
 <article><b>03　/　目标 54 秒</b><h3>飞越武鸣</h3><p>从南门飞到钟楼，全程 14 个检查点。朝向金环并向前飞可辅助调高，空格和 Ctrl 可手动接管。</p></article>
 </div>
 </section>
-<section id="help"><div class="over">05 &nbsp; FIELD NOTES</div><h2>常见问题</h2>
-<details open><summary>开着中文输入法能玩吗？</summary><p>可以。1.1.0 版会在游戏窗口里暂停文字输入，无需手动切到英文。点“开始漫游”后，按住 <kbd>W</kbd> 或 <kbd>↑</kbd> 向前走，按 <kbd>V</kbd> 切换视角，按 <kbd>F</kbd> 启动飞行背包。切回游戏时如果看到了暂停菜单，点“继续漫游”再移动。</p></details>
+<section id="help"><div class="over">06 &nbsp; FIELD NOTES</div><h2>常见问题</h2>
+<details open><summary>开着中文输入法能玩吗？</summary><p>可以。游戏会在游戏窗口里暂停文字输入，无需手动切到英文。点“开始漫游”后，按住 <kbd>W</kbd> 或 <kbd>↑</kbd> 向前走，按 <kbd>V</kbd> 切换视角，按 <kbd>F</kbd> 启动飞行背包。切回游戏时如果看到了暂停菜单，点“继续漫游”再移动。</p></details>
 <details><summary>照片和存档在哪儿？</summary><p>照片保存在 Windows 的“图片”文件夹下的“南师漫游”中。把 <code>%APPDATA%\NNNU\WumingWalk</code> 粘贴进资源管理器的地址栏可打开存档目录。<code>progress.txt</code> 记录收集进度、三个最佳成绩和偏好设置。每次启动从南门出发，不记录离开时的位置。</p></details>
 <details><summary>开不起来，或帧率偏低怎么办？</summary><p>使用 64 位 Windows 10 或 11，以及支持 OpenGL 4.3 的显卡和驱动。请先解压整个文件夹，确认游戏、SDL2.dll 和 data 放在一起。低帧率时，按 Esc 进入游戏设置，将画质切到“流畅”，关闭校园人流，或缩小窗口。运行日志为存档目录里的 session.log。</p></details>
 <details><summary>卡在树边、叫不来车或飞不起来怎么办？</summary><p>按 R 尝试复位，或按 Home 返回南门。车辆需要平坦、空旷的室外空间。飞行前先下车，从馆内走到室外。挑战中的交通方式由赛道指定，按 T 可以回到自由漫游。</p></details>
@@ -153,7 +169,7 @@ footer a{color:var(--jade);font-weight:bold;white-space:nowrap}
 <details><summary>动作是怎样制作的？</summary><p>用关节运动和程序动画制作了六组动作。科目三参考<a href="https://www.gxnews.com.cn/staticpages/20231227/newgx658b8277-21392007.shtml">广西新闻网对舞步的描述</a>，得吃庆祝舞参考<a href="https://www.bilibili.com/video/BV1oqbW6KEum/">公开的合跳演示简介</a>。两段编舞和游戏内节拍为本作重新创作。游戏可以完全离线运行。</p></details>
 </section>
 </main>
-<footer><div class="wrap"><span>南师漫游 · 武鸣校区　1.1.0　/　Windows x64 单机版　·　个人创作，非学校官方发布</span><a href="#top">返回顶部 ↑</a></div></footer>
+<footer><div class="wrap"><span>南师漫游 · 武鸣校区　1.2.0　/　Windows x64 单机版　·　个人创作，非学校官方发布</span><a href="#top">返回顶部 ↑</a></div></footer>
 </body>
 </html>
 
