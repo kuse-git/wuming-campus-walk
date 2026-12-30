@@ -2,19 +2,36 @@
 
 在南宁师范大学武鸣校区，从南门步行到图书馆，骑车穿过南师广场，或用飞行背包俯瞰兰桂溪。支持第一、第三人称切换，下载后可离线游玩。
 
-[实机演示 · 1080p60](https://github.com/kuse-git/wuming-campus-walk/releases/download/v1.1.0/WumingCampusWalk-v1.1.0-Gameplay-1080p60.mp4)　·　[校园原图和游戏对照](https://github.com/kuse-git/wuming-campus-walk/releases/download/v1.1.0/WumingCampusWalk-v1.1.0-Campus-Comparison.html)　·　[完整开发包](https://github.com/kuse-git/wuming-campus-walk/releases/download/v1.1.0/WumingCampusWalk-v1.1.0-Source.zip)
+[拆建工坊 · 35 秒实机演示](https://github.com/kuse-git/wuming-campus-walk/releases/download/v1.2.0/WumingCampusWalk-v1.2.0-Workshop-1080p60.mp4)　·　[校园漫游 · v1.1.0 演示](https://github.com/kuse-git/wuming-campus-walk/releases/download/v1.1.0/WumingCampusWalk-v1.1.0-Gameplay-1080p60.mp4)　·　[校园原图和游戏对照](https://github.com/kuse-git/wuming-campus-walk/releases/download/v1.1.0/WumingCampusWalk-v1.1.0-Campus-Comparison.html)　·　[完整开发包](https://github.com/kuse-git/wuming-campus-walk/releases/download/v1.2.0/WumingCampusWalk-v1.2.0-Source.zip)
 
-![飞越校园中轴和图书馆](game/data/gallery/jet.jpg)
+![在南师广场驾驶履带挖掘机](game/data/gallery/digger.jpg)
 
 ## 下载与启动
 
-1. 打开 [v1.1.0 发布页](https://github.com/kuse-git/wuming-campus-walk/releases/tag/v1.1.0)，下载 [Windows x64 游戏包](https://github.com/kuse-git/wuming-campus-walk/releases/download/v1.1.0/WumingCampusWalk-v1.1.0-Windows-x64.zip)。
+1. 打开 [v1.2.0 发布页](https://github.com/kuse-git/wuming-campus-walk/releases/tag/v1.2.0)，下载 [Windows x64 游戏包](https://github.com/kuse-git/wuming-campus-walk/releases/download/v1.2.0/WumingCampusWalk-v1.2.0-Windows-x64.zip)。
 2. 完整解压，保留同目录的 `SDL2.dll` 和 `data` 文件夹。双击 `南师漫游.exe` 启动。
 3. 选择「开始漫游」。按 `W` 走过南门，按 `H` 查看游戏内帮助。解压目录里还有带图的 `操作指南.html`。
 
 需要 Windows x64 和支持 OpenGL 4.3 的显卡驱动。存档位于 `%APPDATA%\NNNU\WumingWalk\progress.txt`。
 
+## 1.2.0 新增拆建工坊
+
+从书本主界面或室外漫游按 `N`，也可点主界面右上角的「拆建工坊」。进入工坊后，校园人流暂时关闭。7 个分区有 **89 组可拆模型**，有些连廊、附楼和主楼共用一组。道路、桥梁和绿化保留。
+
+| 工具 | 操作 |
+| --- | --- |
+| `G` 履带挖掘机 | 室外平地叫车。W / S 前进和倒车，A / D 原地转向，空格刹车。移动鼠标控制转台，Q 回正。圆环变金后，按住左键连续挥铲，第一铲出现裂纹，第二铲拆除。V 切换驾驶室，E 下车。 |
+| `Y` 火箭筒 | 准星变金后按左键发射。右键或再按 Y 收起。 |
+| `U` C4 | 靠近模型按左键标记，同一组再点一次可撤下。最多同时标记 6 组，右键或 Q 一起触发。 |
+| `Backspace` 复原全校 | 也可按 N 或 Esc 后点「一键复原全校」。飞行中的道具、标记、碎块一并清除，恢复所有模型及碰撞。 |
+
+![工坊工具与一键复原按钮](game/data/gallery/workshop.jpg)
+
+按 `Enter` 可以代替鼠标左键。地图上的红叉表示已拆除，金色圆点表示已标记。选择「复原并退出工坊」可继续普通漫游、收集和挑战。拆建状态不会写进存档。
+
 ## 试试这几条路线
+
+![飞越校园中轴和图书馆](game/data/gallery/jet.jpg)
 
 - **南门 → 南师广场 → 图书馆**　用鼠标环顾四周，在图书馆入口按 `E` 进入中庭，再前往阅览室。
 - **桂园 → 兰桂桥 → 3 号实验教学楼**　按 `M` 再按 `Tab`，选择桂园或兰桂溪畔。索引收录 7 个分区的 108 个地点，可追踪或直接前往。
