@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>武鸣校区图鉴 · 南师漫游</title>
+<style>
+:root{--paper:#f5f3ea;--ink:#102f35;--muted:#476064;--rule:#cdd6ce;--gold:#ffca58;--ocean:#0b665e;--cypress:#112e33;--gap:clamp(16px,4vw,70px)}
+*{box-sizing:border-box}body{font:16px/1.65 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;margin:0;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+main,header,footer{width:min(1400px,100% - 2 * var(--gap));margin:auto}
+h1,h2,p,figure{margin:0}button,select,input{font:inherit;color:inherit;min-width:0;cursor:pointer}
+button{background:none;border:none;padding:7px 13px;font-size:14px;font-weight:600;white-space:nowrap;transition:background .14s,color .14s;border-radius:7px}
+button:hover{background:#dfe6dc}button[aria-pressed=true]{background:var(--ink);color:white}
+:focus-visible{outline:3px solid darkorange;outline-offset:2px}
+header,.line,.title,.tools,.pad,.modes,.level,.row{display:flex;align-items:center;gap:12px}header{justify-content:space-between;border-bottom:1px solid var(--rule);padding:18px 0}
+.mark{display:flex;align-items:center;gap:12px;font-weight:750;font-size:19px;letter-spacing:.08em}
+.mark svg{width:38px;height:33px}
+.line{align-items:baseline;gap:17px}
+.kicker,.line small,footer{font:600 12px/1.4 "Segoe UI",sans-serif;letter-spacing:.16em;color:var(--ocean)}
+header a{color:var(--ink);font-size:14px;text-decoration:none;border-bottom:1px solid currentColor;font-weight:600}
+.title{align-items:end;justify-content:space-between;padding:25px 0 19px;gap:20px}
+h1{font:800 clamp(25px,3.4vw,43px)/1.3 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;letter-spacing:.015em}
+.title p,figcaption{color:var(--muted);font-size:14px;max-width:670px}
+#districts{display:flex;align-items:center;gap:4px;overflow:auto;padding:4px 3px 10px;scrollbar-width:thin;scrollbar-color:#a3b7ac transparent}
+#districts button{flex:none}#districts{flex-wrap:wrap}#districts em{font:600 11px "Segoe UI",sans-serif;opacity:.65;margin-right:6px}
+#districts [aria-pressed=true] em{color:var(--gold);opacity:1}
+.stage{position:relative;isolation:isolate;width:100%;aspect-ratio:2050/937;overflow:hidden;cursor:ew-resize;touch-action:none;user-select:none;background:var(--ink);border-radius:14px 14px 0 0;--cut:50%;--x:0%;--y:0%;--scale:1;--rx:50%;--ry:50%}
+.stage>img,.layer,.layer img{position:absolute;inset:0;margin:0;display:block;width:100%;height:100%;pointer-events:none;user-select:none}
+.stage img{transform-origin:0 0;transform:translate(var(--x),var(--y)) scale(var(--scale))}
+.layer{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.stage .tag{position:absolute;top:16px;border:1px solid #ffffff30;background:#06232ae6;color:white;font-size:13px;font-weight:600;border-radius:6px;padding:6px 12px;letter-spacing:.05em;pointer-events:none}
+.tag.left{left:16px}.tag.right{right:16px;color:#fff0c0}
+#grip{position:absolute;width:2px;left:var(--cut);top:0;height:100%;transform:translateX(-50%);box-shadow:0 0 4px #08161673;background:white;cursor:ew-resize;touch-action:none}
+#grip:before{content:"";position:absolute;inset:0 -16px}
+#grip svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:43px;filter:drop-shadow(0 3px 7px #102a2b80)}
+#grip:focus-visible{background:#ffba32;outline:none}#grip:focus-visible svg{outline:3px solid #ffba32;border-radius:50%}
+#spot{position:absolute;left:var(--rx);top:var(--ry);transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;border:3px solid #ffd360;box-shadow:0 0 0 2px #0c292dbc,0 0 0 7px #fff8;pointer-events:none}
+#spot:after{content:attr(data-title);white-space:nowrap;position:absolute;top:45px;left:50%;transform:translateX(-50%);border-radius:5px;background:#ffce68;color:#0a2228;font-size:14px;font-weight:600;padding:3px 9px}
+.tools{justify-content:space-between;flex-wrap:wrap;background:var(--cypress);padding:13px 17px;color:#f5f3e9;border-radius:0 0 14px 14px}
+.tools .modes{gap:2px;border:1px solid #7695918a;border-radius:8px;padding:3px}
+.tools button:hover{background:#ffffff1f}.tools button[aria-pressed=true]{color:#112e33;background:var(--gold)}
+.tools button{font-size:14px;padding:4px 12px;min-height:32px}
+.tools .level{gap:4px}.level button{border:1px solid #7695918a}.level span{text-align:center;min-width:57px;font:600 14px "Segoe UI",sans-serif}
+#tip{font-size:13px;color:#c5d7d1;margin:auto}
+figcaption{padding:11px 1px 17px;max-width:none;line-height:1.8}
+#tour{margin:19px 0 52px;border-top:1px solid var(--rule);padding-top:29px;scroll-margin-top:10px}
+#tour h2{font-size:30px;line-height:1.25}
+.row{justify-content:space-between;flex-wrap:wrap}
+#tourHead p{font-size:14px;color:var(--muted);margin-top:7px}
+kbd{display:inline-block;font:700 13px/1.45 "Segoe UI",sans-serif;background:white;color:#123336;border:1px solid #becdc3;border-bottom-width:2px;border-radius:5px;padding:0 7px}
+#tour select{font-size:15px;padding:9px 32px 9px 12px;max-width:100%;border:1px solid var(--rule);border-radius:8px;background:#fffef9}
+.lower{display:grid;grid-template-columns:minmax(260px, .42fr) minmax(0,1fr);align-items:start;gap:clamp(21px,3vw,47px);margin-top:23px}
+aside{border-top:4px solid var(--ocean);padding:17px 0}
+aside .kicker{font-size:11px}h3{font-size:25px;line-height:1.4;margin:4px 0 10px}
+#note{font-size:15px;line-height:1.9;color:#3e5556;margin:8px 0 21px}
+#choose{display:flex;flex-wrap:wrap;gap:7px;max-height:275px;overflow:auto;padding:3px}
+#choose button{white-space:normal;text-align:left;padding:5px 9px;font-size:13px;font-weight:500;border:1px solid #bbc8be}
+#choose button[aria-pressed=true]{background:#0c655e;border-color:#0c655e}
+.viewer img{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#19383a;border-radius:11px;cursor:zoom-in}
+.viewer .row{margin-top:12px;font-size:14px;gap:6px}
+.viewer .modes{gap:0}.viewer button{font-size:13px;padding:7px 10px}
+.viewer .pad{gap:4px}.viewer .pad button{border:1px solid #b7c9bf}
+.count{font:bold 12px "Segoe UI",sans-serif;color:var(--ocean)}
+footer{padding:18px 0 32px;border-top:1px solid var(--rule);letter-spacing:.06em;font-weight:500;line-height:1.9}
+dialog{padding:0;border:0;background:none;color:white;max-width:min(95vw,165vh);overflow:visible;text-align:center}
+dialog::backdrop{background:#031719ef}dialog img{display:block;max-height:84vh;width:100%;object-fit:contain;border-radius:12px}
+dialog button,dialog button:hover{background:var(--gold);color:var(--ink)}dialog .row{margin-top:10px}
+@media(max-width:995px){.title{display:block}.title p{margin-top:9px}.tools{gap:8px}#tip{display:none}.tools button{font-size:13px}.lower{grid-template-columns:1fr}aside{padding-bottom:0}#choose{max-height:132px}.line small{display:none}#tour{margin-top:6px;padding-top:21px}}
+@media(max-width:620px){.mark{font-size:17px}.mark svg{width:32px}.title{padding:19px 0 12px}.stage{aspect-ratio:1.4}.stage .tag{top:9px;font-size:11px;padding:4px 9px}.tag.left{left:9px}.tag.right{right:9px}.tools{padding:10px}.tools button,.viewer button{font-size:12px;padding:4px 7px;min-height:29px}#districts{display:grid;grid-template-columns:repeat(3,1fr);padding:0 0 11px;gap:2px}#districts button{font-size:12px;padding:6px 0}#districts em{margin-right:3px;font-size:10px}.title p,figcaption,#tourHead p{font-size:13px}#tour h2{font-size:24px}.level span{min-width:39px}.tools .level{gap:2px}.level button{min-width:25px}.row{gap:11px}.lower{gap:15px;margin-top:18px}h3{font-size:21px}#note{margin-bottom:12px}#spot{width:24px;height:24px}#spot:after{top:30px;font-size:12px}#grip svg{width:34px}}
+@media(max-width:349px){#districts{grid-template-columns:1fr 1fr}.tools{justify-content:center}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header><div class="line"><div class="mark"><svg viewBox="0 0 100 80" aria-hidden="true"><path fill="#126257" d="M3 14 95 4 43 75 35 41Z"/><path fill="#f3b844" d="M35 41 95 4 47 48 43 75Z"/><path fill="#1c393b" d="M47 48 95 4 74 66Z"/></svg>南师漫游</div><small>WUMING CAMPUS　 /　 1.1</small></div><a href="#tour">查看 108 个落点 ↓</a></header>
+<main>
+<section aria-labelledby="title">
+<div class="title"><h1 id="title">武鸣校区地图对照</h1><p>拖动分隔线比较原导览图与游戏俯视图。选择分区放大，拖动画面平移。</p></div>
+<nav id="districts" aria-label="按分区查看"></nav>
+<figure>
+<div class="stage" id="stage">
+<img src="@SURVEY@" id="engine" alt="校园游戏的同角度俯视实机渲染">
+<div class="layer"><img src="@ORIGINAL@" id="original" alt="用户提供的武鸣校区三维导览图，按横向排列"></div>
+<div id="spot" hidden></div>
+<div class="tag left">原导览图</div><div class="tag right">游戏画面</div>
+<div id="grip" role="slider" aria-label="原图所占比例，左右方向键调整" aria-orientation="horizontal" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="white"/><path d="m17 16-6 6 6 6m10-12 6 6-6 6" stroke="#12353a" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="tools">
+<div class="modes" aria-label="对照模式"><button data-split="100">原图</button><button data-split="50">对照</button><button data-split="0">游戏</button></div>
+<span id="tip">可用 ← → 微调分隔线</span>
+<div class="level"><button id="out" aria-label="缩小">−</button><span id="ratio">1×</span><button id="in" aria-label="放大">＋</button><button id="reset">复位</button></div>
+</div>
+<figcaption>原图采用倾斜透视。游戏按道路、操场和主要楼群反推位置，以南门为坐标原点。标记圈对应建筑的地面中心，屋顶会因透视出现偏移。楼高、背立面和绿化细节为估算。</figcaption>
+</figure>
+</section>
+<section id="tour" aria-labelledby="tourTitle">
+<div class="row" id="tourHead">
+<div><h2 id="tourTitle">从地面看校园</h2><p>在游戏中按 <kbd>M</kbd> 再按 <kbd>Tab</kbd> 打开楼栋索引，选好地点后按 <kbd>Enter</kbd> 前往。</p></div>
+<select id="all" aria-label="选择任意分区的落点"></select>
+</div>
+<div class="lower">
+<aside><div class="kicker" id="areaNo"></div><h3 id="district"></h3><p id="note"></p><div id="choose" aria-label="本区地点"></div></aside>
+<div class="viewer"><img id="street" alt="实机到达画面" tabindex="0" role="button" title="放大查看">
+<div class="row">
+<div class="modes"><button data-focus="street">到达画面</button><button data-focus="map">分区地图</button><button id="find">在原图上定位 ↑</button></div>
+<div class="pad"><button id="prev" aria-label="上一个地点">←</button><span class="count" id="pos"></span><button id="next" aria-label="下一个地点">→</button></div>
+</div></div>
+</div>
+</section></main>
+<footer>南宁师范大学 · 武鸣校区　 /　 游戏内截图　 /　 个人创作<br>建筑名称和分区以提供的导览图与游戏索引为准。仅图书馆中庭、阅览室开放室内漫游。分区地图为游戏中该区的默认视图。</footer>
+<dialog id="zoom"><img id="full" alt="放大的实机截图"><div class="row"><strong id="caption"></strong><button id="close">关闭　Esc</button></div></dialog>
+<script id="data" type="application/json">@DATA@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),db=JSON.parse($('data').textContent),P=db.places,R=db.regions,stage=$('stage'),grip=$('grip');
+const NOTES=[
+'从 1 号校门进入南师广场，第一、第二教学楼分列主轴两侧，向前通往图书馆。两侧学院、北校门和后勤用房也可单独定位。',
+'沿主场跑道核对看台、球场和体育馆。松园餐厅与 14 栋公寓位于场地另一侧，楼间保留步行通道。',
+'西侧尽头是田径场与网球场。产学研用房围合成院，柳园的六栋公寓连向餐厅和西侧校门。',
+'音乐与舞蹈学院临近水岸，美术与设计学院在另一侧。过主路后是成组布置的实验教学楼。',
+'3 号实验教学楼朝向水面，1 号和 2 号分列两边。沿兰桂溪可以找到五座桥和东门。',
+'对照 16 栋桂园公寓的分组与转角方向，还可以查看餐厅、超市、医务室、球场以及教师和学员公寓。',
+'东端体育馆留有中庭，旁边是田径场。两栋公寓、餐厅、后勤用房与东南门沿周边道路分布。'];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),pad=x=>String(x).padStart(2,'0');
+let split=50,scale=1,panX=0,panY=0,area=-1,selected=0,showMap=false,marker=false,drag=null;
+const frameSize=()=>{const b=stage.getBoundingClientRect(),k=(2050/937)/(b.width/b.height);return [Math.max(1,k),Math.max(1,1/k)]};
+function placeImages(){
+ const [sx,sy]=frameSize(),w=scale*sx,h=scale*sy;
+ panX=clamp(panX,1-w,0);panY=clamp(panY,1-h,0);
+ for(const img of stage.querySelectorAll('img')){img.style.width=sx*100+'%';img.style.height=sy*100+'%';img.style.transform='translate('+panX/sx*100+'%,'+panY/sy*100+'%) scale('+scale+')'}
+ const [x,y]=P[selected].p;stage.style.setProperty('--rx',(panX+w*x)*100+'%');stage.style.setProperty('--ry',(panY+h*y)*100+'%');
+ $('spot').hidden=!marker;$('spot').dataset.title=P[selected].title;
+ $('ratio').textContent=(Math.round(scale*10)/10)+'×';stage.style.cursor=(w>1.001||h>1.001)?'grab':'ew-resize';
+ $('out').disabled=scale<=1;$('in').disabled=scale>=6;
+}
+function center(x,y,s){
+ scale=clamp(s,1,6);const [sx,sy]=frameSize();panX=.5-x*scale*sx;panY=.5-y*scale*sy;placeImages();
+}
+function zoomBy(k,x=.5,y=.5){
+ const s=clamp(scale*k,1,6);panX=x-(x-panX)*s/scale;panY=y-(y-panY)*s/scale;scale=s;placeImages();
+}
+function cut(v){
+ split=clamp(v,0,100);stage.style.setProperty('--cut',split+'%');grip.setAttribute('aria-valuenow',Math.round(split));grip.setAttribute('aria-valuetext','原图 '+Math.round(split)+'%');
+ document.querySelector('.tag.left').hidden=split*stage.clientWidth<10000;
+ document.querySelector('.tag.right').hidden=(100-split)*stage.clientWidth<10000;
+ for(const b of document.querySelectorAll('[data-split]')) b.setAttribute('aria-pressed',b.dataset.split==50?(split>0&&split<100):split==+b.dataset.split);
+}
+function point(e){let b=stage.getBoundingClientRect();return [(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]}
+stage.onpointerdown=e=>{
+ if(e.button!==0)return;
+ const [x,y]=point(e),[sx,sy]=frameSize();let slide=grip.contains(e.target)||Math.abs(x-split/100)*stage.clientWidth<24||scale*Math.max(sx,sy)<1.001;
+ drag={id:e.pointerId,x,y,panX,panY,slide};stage.setPointerCapture(e.pointerId);
+ if(slide){grip.focus({preventScroll:true});cut(100*x)}else stage.style.cursor='grabbing';
+};
+stage.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const [x,y]=point(e);if(drag.slide)cut(x*100);else{panX=drag.panX+x-drag.x;panY=drag.panY+y-drag.y;placeImages();stage.style.cursor='grabbing'}
+};
+stage.onlostpointercapture=()=>{drag=null;placeImages()};
+stage.ondblclick=e=>zoomBy(1.48,...point(e));
+grip.onkeydown=e=>{let v=({ArrowRight:split+2,ArrowLeft:split-2,Home:0,End:100,PageUp:split+10,PageDown:split-10})[e.key];if(v!==undefined){e.preventDefault();cut(v)}};
+$('in').onclick=()=>zoomBy(1.35);$('out').onclick=()=>zoomBy(1/1.35);
+for(const b of document.querySelectorAll('[data-split]'))b.onclick=()=>cut(+b.dataset.split);
+const list=k=>P.map((p,i)=>p.region===k?i:-1).filter(i=>i>=0);
+function setRegion(k,update=true){
+ area=k;marker=false;
+ for(const b of $('districts').children)b.setAttribute('aria-pressed',+b.dataset.area===k);
+ if(k<0){center(.5,.5,1);cut(50);return}
+ const ids=list(k);let x=ids.map(i=>P[i].p[0]),y=ids.map(i=>P[i].p[1]);
+ const lo=Math.min(...x),hi=Math.max(...x),top=Math.min(...y),bottom=Math.max(...y),[sx,sy]=frameSize();
+ center(.5*(lo+hi),.5*(top+bottom)-.033,Math.min(.84/(hi-lo+.07)/sx,.91/(bottom-top+.135)/sy,3.5));
+ if(update)selectPlace(ids[0],false);
+}
+for(const [n,name] of ['全校',...R].entries()){
+ const b=document.createElement('button');b.dataset.area=n-1;
+ if(n){const em=document.createElement('em');em.textContent=pad(n);b.append(em)}
+ b.append(name);b.onclick=()=>setRegion(n-1);$('districts').append(b);
+}
+for(let k=0;k<R.length;k++){
+ const group=document.createElement('optgroup');group.label=pad(k+1)+'　'+R[k];
+ list(k).forEach((i,j)=>group.append(new Option(pad(j+1)+'　'+P[i].title,i)));
+ $('all').append(group);
+}
+function updateViewer(){
+ const p=P[selected],k=p.region,ids=list(k);
+ $('street').src=showMap?db.map[k]:p.photo;
+ $('street').alt=(showMap?R[k]+'分区地图':p.title+' · 实机到达画面')+'，点击放大';
+ $('caption').textContent=showMap?R[k]+' · 分区地图':p.title;
+ $('pos').textContent=pad(ids.indexOf(selected)+1)+' / '+pad(ids.length);
+ document.querySelectorAll('[data-focus]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.focus==='map')===showMap));
+ if($('zoom').open)$('full').src=$('street').src;
+}
+function selectPlace(i,link=true){
+ const old=P[selected].region;selected=i;const p=P[i],k=p.region,ids=list(k);
+ $('all').value=i;$('areaNo').textContent='AREA　'+pad(k+1)+'　/　07';$('district').textContent=R[k]+' · '+ids.length+' 处';$('note').textContent=NOTES[k];
+ if(k!==old||!$('choose').children.length){
+  $('choose').replaceChildren();
+  for(const id of ids){const b=document.createElement('button');b.textContent=P[id].title;b.dataset.id=id;b.onclick=()=>selectPlace(id);$('choose').append(b)}
+ }
+ for(const b of $('choose').children)b.setAttribute('aria-pressed',+b.dataset.id===i);
+ showMap=false;updateViewer();
+ if(link){setRegion(k,false);marker=true;placeImages()}
+}
+function cycle(d){
+ const ids=list(P[selected].region);selectPlace(ids[(ids.indexOf(selected)+d+ids.length)%ids.length]);
+ const b=$('choose').querySelector('[aria-pressed=true]'),box=$('choose');
+ box.scrollTop=b.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-box.clientHeight/2;
+}
+$('prev').onclick=()=>cycle(-1);$('next').onclick=()=>cycle(1);
+$('all').onchange=e=>selectPlace(+e.target.value);
+for(const b of document.querySelectorAll('[data-focus]'))b.onclick=()=>{showMap=b.dataset.focus==='map';updateViewer()};
+$('find').onclick=()=>{
+ setRegion(P[selected].region,false);marker=true;center(...P[selected].p,3.9);cut(68);
+ stage.scrollIntoView({block:'center'});grip.focus({preventScroll:true});
+};
+$('reset').onclick=()=>setRegion(-1);
+$('street').onclick=()=>{$('full').src=$('street').src;$('zoom').showModal()};
+$('street').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$('street').click()}};
+$('close').onclick=()=>$('zoom').close();
+$('zoom').onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))cycle(e.key==='ArrowLeft'?-1:1)};
+$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()};
+let lastW=innerWidth;window.addEventListener('resize',()=>{if(innerWidth!==lastW){lastW=innerWidth;const visible=marker,oldSplit=split;setRegion(area,false);marker=visible;placeImages();cut(oldSplit)}});
+selectPlace(0,false);setRegion(-1);
+</script></body></html>
