@@ -1,5 +1,7 @@
 # 南师漫游 · 武鸣校区
 
+**[下载 Windows x64 安装包（Setup.exe，61.6 MiB）](https://github.com/kuse-git/wuming-campus-walk/releases/download/v1.2.0/WumingCampusWalk-v1.2.0-Setup-x64.exe)**　·　[免安装版 ZIP](https://github.com/kuse-git/wuming-campus-walk/releases/download/v1.2.0/WumingCampusWalk-v1.2.0-Windows-x64.zip)　·　[版本说明与校验值](https://github.com/kuse-git/wuming-campus-walk/releases/tag/v1.2.0)
+
 在南宁师范大学武鸣校区，从南门步行到图书馆，骑车穿过南师广场，或用飞行背包俯瞰兰桂溪。支持第一、第三人称切换，下载后可离线游玩。
 
 [拆建工坊 · 35 秒实机演示](https://github.com/kuse-git/wuming-campus-walk/releases/download/v1.2.0/WumingCampusWalk-v1.2.0-Workshop-1080p60.mp4)　·　[校园漫游 · v1.1.0 演示](https://github.com/kuse-git/wuming-campus-walk/releases/download/v1.1.0/WumingCampusWalk-v1.1.0-Gameplay-1080p60.mp4)　·　[校园原图和游戏对照](https://github.com/kuse-git/wuming-campus-walk/releases/download/v1.1.0/WumingCampusWalk-v1.1.0-Campus-Comparison.html)　·　[完整开发包](https://github.com/kuse-git/wuming-campus-walk/releases/download/v1.2.0/WumingCampusWalk-v1.2.0-Source.zip)
@@ -8,11 +10,13 @@
 
 ## 下载与启动
 
-1. 打开 [v1.2.0 发布页](https://github.com/kuse-git/wuming-campus-walk/releases/tag/v1.2.0)，下载 [Windows x64 游戏包](https://github.com/kuse-git/wuming-campus-walk/releases/download/v1.2.0/WumingCampusWalk-v1.2.0-Windows-x64.zip)。
-2. 完整解压，保留同目录的 `SDL2.dll` 和 `data` 文件夹。双击 `南师漫游.exe` 启动。
-3. 选择「开始漫游」。按 `W` 走过南门，按 `H` 查看游戏内帮助。解压目录里还有带图的 `操作指南.html`。
+1. 下载上方的安装包，双击 `WumingCampusWalk-v1.2.0-Setup-x64.exe`，按中文向导安装。安装包未做代码签名，Windows 可能显示「未知发布者」。
+2. 在完成页可以直接启动游戏、创建桌面快捷方式。以后从开始菜单搜索「南师漫游」即可找到游戏和图文操作指南。
+3. 选择「开始漫游」，按 `W` 走过南门，按 `H` 查看帮助。若移动键没有反应，请先把中文输入法切到英文输入。
 
-需要 Windows x64 和支持 OpenGL 4.3 的显卡驱动。存档位于 `%APPDATA%\NNNU\WumingWalk\progress.txt`。
+需要 Windows x64 和支持 OpenGL 4.3 的显卡驱动。可在 Windows 设置的「应用」中卸载。安装版与免安装版共用 `%APPDATA%\NNNU\WumingWalk\progress.txt`，卸载会保留进度。
+
+**使用免安装版时**，完整解压 ZIP 后双击 `南师漫游.exe`，保留同目录的 `SDL2.dll` 和 `data` 文件夹。图文指南是 `操作指南.html`。
 
 ## 1.2.0 新增拆建工坊
 
